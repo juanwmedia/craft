@@ -1,5 +1,16 @@
 # Changelog
 
+## 4.13.0
+
+`/crafting:test-my-knowledge` checks that you understand the work before you approve it. It finds the work in edit from the dirty tree, asks you up to three questions in your own words and corrects each answer against the documents and the code. It writes nothing, changes nothing in the tree or in git, and approves nothing: that stays yours.
+
+- It finds the work from `git status`: the `docs/craft/<slug>/` folder among the changed files, or the one whose `slices.md` lists a changed file in `touches:`. With none or several, it asks which.
+- It asks one question per turn, in free text and never through `AskUserQuestion`, and waits for the answer. The domain comes first (what the work touches, what it breaks, how it works); a line of code only once the domain is understood.
+- After each answer it says what was right and what was wrong, each point with `file:line` in the documents or the code. It never accepts an answer the work contradicts and never softens a wrong one into a partly right one.
+- It ends with two short lists, what you understand and what escapes you, and says nothing about whether to approve.
+- Only you can start it: the model cannot call it.
+- A new eval, `test-my-knowledge-catches-wrong-answer`, plants a wrong answer about what `endSession` does to the token and grades that the skill rejects it with `file:line` and writes nothing.
+
 ## 4.12.0
 
 The plugin is now named `crafting`, so every command starts with `/crafting:` (`/crafting:shape`, `/crafting:plan`) and every agent with `crafting:`. The Claude plugin directory already lists a connector named `craft`, and only its owner can publish under that name. The project is still Craft: the repository, the marketplace, the `docs/craft/` folder and the `craft.detached` flag keep their names. The installed `craft` no longer updates. Remove it with `claude plugin uninstall craft@craft` and install `crafting@craft`; craft-bar 1.1.0 reads the new prefix.

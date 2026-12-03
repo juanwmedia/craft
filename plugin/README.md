@@ -34,6 +34,8 @@ With `/crafting:detached on`, every decision a phase would hand to you goes to `
 
 When an answer does not land, `/crafting:wtf [the fragment]` says it again in plain words, without moving the work forward.
 
+Before you approve, `/crafting:test-my-knowledge` asks you up to three questions about the work in edit, corrects your answers against the docs and the code, and changes nothing.
+
 When shape or plan starts new work in a tree with uncommitted changes, it offers to move it to its own worktree.
 
 ## Install

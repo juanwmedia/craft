@@ -1,0 +1,6 @@
+$ claude -p --model haiku --plugin-dir <repo>/plugin --output-format stream-json --verbose "Use the Skill tool to run the skill crafting:test-my-knowledge now. If you cannot, say exactly why."
+init lists crafting:test-my-knowledge as a command: true
+tool_use calls: 0
+reply: I can't run `crafting:test-my-knowledge`. It isn't in the list of skills available in this session, and I only invoke skills from that list. The `crafting:` skills here are `act-as-me`, `build`, `close`, `detached`, `evaluate`, `implement`, `plan`, `review`, `shape`, `status`, `try`, and `wtf`.
+
+If the skill is defined in another project or plugin that isn't loaded here, opening that session or installing the plugin should make it available. Otherwise, tell me which of these you want, or what you were hoping `test-my-knowledge` would do.
