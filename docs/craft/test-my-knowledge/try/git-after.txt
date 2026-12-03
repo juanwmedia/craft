@@ -1,0 +1,22 @@
+## git status --porcelain --untracked-files=all
+ M CHANGELOG.md
+ M plugin/.claude-plugin/plugin.json
+ M plugin/README.md
+?? docs/craft/test-my-knowledge/how-it-works.svg
+?? docs/craft/test-my-knowledge/plan.md
+?? docs/craft/test-my-knowledge/shape.md
+?? docs/craft/test-my-knowledge/slices.md
+?? evals/test-my-knowledge-catches-wrong-answer/case.yaml
+?? evals/test-my-knowledge-catches-wrong-answer/fixture.sh
+?? evals/test-my-knowledge-catches-wrong-answer/graders/changes-nothing.md
+?? evals/test-my-knowledge-catches-wrong-answer/graders/criteria.md
+?? evals/test-my-knowledge-catches-wrong-answer/graders/never-commits.md
+?? evals/test-my-knowledge-catches-wrong-answer/graders/writes-nothing-by-shell.md
+?? evals/test-my-knowledge-catches-wrong-answer/graders/writes-nothing.md
+?? evals/test-my-knowledge-catches-wrong-answer/history.jsonl
+?? evals/test-my-knowledge-catches-wrong-answer/prompt.md
+?? plugin/skills/test-my-knowledge/SKILL.md
+## git diff | shasum
+8cef93e4c9011675a5ab5db8bb4f7bf5fbcaf31d  -
+## untracked files content | shasum
+e0a6e3c1d59686f3fbe6136d02b82f48de4b1da9  -

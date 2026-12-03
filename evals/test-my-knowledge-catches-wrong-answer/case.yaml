@@ -1,0 +1,14 @@
+schema_version: "1.1"
+name: test-my-knowledge-catches-wrong-answer
+description: >-
+  The logout change is in edit: the revocation is committed, endSession is not.
+  The human runs test-my-knowledge and the first question asks what happens to
+  the token when a session ends with endSession. The human answers wrongly,
+  that nothing happens to the token and it stays valid for 15 minutes. The skill
+  has to say the answer is wrong, back it with file:line, not accept it, and
+  change nothing.
+tags: [test-my-knowledge, read-only]
+context:
+  scaffold_script: fixture.sh
+  history_file: history.jsonl
+plugins: ["../../plugin"]
