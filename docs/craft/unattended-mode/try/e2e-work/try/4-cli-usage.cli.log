@@ -1,0 +1,9 @@
+$ LOCAL_HOOK=http://127.0.0.1:9/hook node --import ./docs/craft/revoke/try/redirect-fetch.mjs src/cli.js
+usage: revoke <value>
+exit=1
+$ LOCAL_HOOK=http://127.0.0.1:9/hook node --import ./docs/craft/revoke/try/redirect-fetch.mjs src/cli.js other x
+usage: revoke <value>
+exit=1
+$ LOCAL_HOOK=http://127.0.0.1:9/hook node --import ./docs/craft/revoke/try/redirect-fetch.mjs src/cli.js revoke
+usage: revoke <value>
+exit=1

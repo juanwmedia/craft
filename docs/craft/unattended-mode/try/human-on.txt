@@ -1,0 +1,4 @@
+Detached mode is on in this repository.
+flag after human /crafting:detached on: true
+Detached mode is off in this repository.
+flag after human off: unset

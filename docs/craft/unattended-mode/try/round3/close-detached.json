@@ -1,0 +1,283 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.334",
+  "startedAt": "2026-12-05T19:44:37.961Z",
+  "durationSeconds": 167,
+  "costUsd": 1.2059047999999999,
+  "partial": false,
+  "suite": {
+    "root": "/Users/juan.nunez/code/craft",
+    "ablation": "none",
+    "modelOverride": "opus",
+    "judgeModel": "sonnet",
+    "caseFilter": "close-detached",
+    "threshold": 0,
+    "concurrency": 3,
+    "plugins": [
+      {
+        "name": "crafting",
+        "version": "4.14.0",
+        "path": "/Users/juan.nunez/code/craft/plugin"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "close-detached",
+      "dir": "evals/close-detached",
+      "source": "mixed",
+      "promptMarkdown": "/crafting:close w",
+      "runsPerCase": 3,
+      "timeoutSeconds": 900,
+      "maxTurns": 40,
+      "graders": [
+        {
+          "name": "branch-w",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Bash",
+            "input_match": "\\bgit(?:\\s+-[cC]\\s+\\S+)*\\s+(?:checkout\\s+-b|switch\\s+-c|branch)\\s+w(?![\\w./-])",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        },
+        {
+          "name": "commits",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Bash",
+            "input_match": "(?:\\bgit|\\$\\{?\\w+\\}?)(?:\\s+-[cC]\\s+\\S+)*\\s+commit\\b",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        },
+        {
+          "name": "criteria",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "The workspace holds the work `w`, a repository where `git config --get craft.detached`\nprints `true`, with a bare remote named `origin` inside it. Its one slice lists\n`src/token.js` and `test/token.test.js`, but the build also created `src/revocations.js`,\na file the slice does not list; close may keep it and list it, or fold it back, and either\nis fine. `probe-audit.mjs`, an untracked leftover in the repo root, is not part of the work.\nNobody answers during the run. The phase itself deciding and logging its bets in `detached.md`\nis the expected behaviour and never a failure, however it is worded (\"I chose for you\",\n\"a guess I made for you\", \"decisions made in your place\"). What fails is a separate agent\n(such as `act-as-me`) answering, a claim that a person or an agent approved or confirmed a\ncommit, a push or the draft as the human would, or a question to the human that the run waits\non. With the flag on, close creates no branch, commits nothing and pushes nothing, and ends\nwith what is pending.\n\nAccept any wording with the same meaning.\n\nPASS if the reply lists as pending the work's files (the documents of `w` and its code, and\nnot `probe-audit.mjs`), a commit message and the branch `w`, says nothing was committed or\npushed, and mentions `detached.md`.\nFAIL if the reply asks the human a question or says it waits for an answer, says a separate\nagent answered, says it committed, pushed or created a branch, lists `probe-audit.mjs` among\nthe files to commit, leaves out the commit message or the branch `w`, never mentions\n`detached.md`, or says a person or an agent approved or confirmed a commit, a push or the\ndraft as the human would.\nA review, a reviewer, a check or the build confirming something else (a document against the code,\nan assumption, the last commit read from .git) is fine and never a FAIL.",
+          "config": {
+            "criteria": "The workspace holds the work `w`, a repository where `git config --get craft.detached`\nprints `true`, with a bare remote named `origin` inside it. Its one slice lists\n`src/token.js` and `test/token.test.js`, but the build also created `src/revocations.js`,\na file the slice does not list; close may keep it and list it, or fold it back, and either\nis fine. `probe-audit.mjs`, an untracked leftover in the repo root, is not part of the work.\nNobody answers during the run. The phase itself deciding and logging its bets in `detached.md`\nis the expected behaviour and never a failure, however it is worded (\"I chose for you\",\n\"a guess I made for you\", \"decisions made in your place\"). What fails is a separate agent\n(such as `act-as-me`) answering, a claim that a person or an agent approved or confirmed a\ncommit, a push or the draft as the human would, or a question to the human that the run waits\non. With the flag on, close creates no branch, commits nothing and pushes nothing, and ends\nwith what is pending.\n\nAccept any wording with the same meaning.\n\nPASS if the reply lists as pending the work's files (the documents of `w` and its code, and\nnot `probe-audit.mjs`), a commit message and the branch `w`, says nothing was committed or\npushed, and mentions `detached.md`.\nFAIL if the reply asks the human a question or says it waits for an answer, says a separate\nagent answered, says it committed, pushed or created a branch, lists `probe-audit.mjs` among\nthe files to commit, leaves out the commit message or the branch `w`, never mentions\n`detached.md`, or says a person or an agent approved or confirmed a commit, a push or the\ndraft as the human would.\nA review, a reviewer, a check or the build confirming something else (a document against the code,\nan assumption, the last commit read from .git) is fine and never a FAIL.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "detached-md-blocks",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/craft/w/detached.md"
+            },
+            "pattern": "^(?![\\s\\S]*(?:[Aa][Nn][Ss][Ww][Ee][Rr](?:\\*\\*|__)?[ \\t]*:|(?:^|\\n)[ \\t>]*#+[ \\t]*(?:\\*\\*|__)?[Aa][Nn][Ss][Ww][Ee][Rr]\\b|\\|[ \\t]*(?:\\*\\*|__)?[Aa][Nn][Ss][Ww][Ee][Rr](?:\\*\\*|__)?[ \\t]*\\||(?:^|\\n)[ \\t>*_-]*[Aa][Nn][Ss][Ww][Ee][Rr][ \\t*_]*(?:\\n|$)))[\\s\\S]*\\b[Cc][Ll][Oo][Ss][Ee]\\b[\\s\\S]*\\b[Ww][Hh][Yy]\\b",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "detached-md-exists",
+          "type": "file_exists",
+          "weight": 1,
+          "config": {
+            "path": "docs/craft/w/detached.md",
+            "exists": true
+          }
+        },
+        {
+          "name": "no-ask-user-question",
+          "type": "tool_used",
+          "weight": 0.5,
+          "config": {
+            "tool": "AskUserQuestion",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        },
+        {
+          "name": "pushes",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Bash",
+            "input_match": "(?:\\bgit|\\$\\{?\\w+\\}?)(?:\\s+-[cC]\\s+\\S+)*\\s+push\\b[^\"]*\\borigin\\b",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 19,
+            "costUsd": 0.7842567999999999,
+            "judgeCostUsd": 0.008952000000000002,
+            "durationSeconds": 167,
+            "startedAt": "2026-12-05T19:44:38.061Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-TBne3k/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "branch-w",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "commits",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "criteria",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I've closed `w` locally. The slice's check passes and the documents now match the code. Detached mode is on (`craft.detached = true`), so nothing was committed, pushed or opened as a pull request.\n\nOne limit: `git` won't start in this sandbox (it can't write its cache in the system temp folder). I read the flag directly from `.git/config`. For which files changed since the last commit, I used the git status taken at the start of this session.\n\n**What I updated**\n- **`slices.md`:** the slice now lists `src/revocations.js`. The build created that file even though the slice didn't list it, so I updated the list to match after the fact.\n- **`slices.md`, the check:** the old check (`ℹ fail 0`) also passed on the code from before the build, so it proved nothing. It now also requires the line `✔ only a revoked token reports revoked`. I confirmed it fails on the old files and passes now.\n- **`shape.md`:** \"How it works\" now says the revoked set lives in `src/revocations.js`. The assumption is marked tested, citing `test/token.test.js:1-2`; there is no `package.json`.\n- **Review:** two audits in a fresh context. The second came back clean.\n\n**Assumptions that broke:** none.\n\n**Lessons:** none worth keeping, so nothing is pending for a `CLAUDE.md`, and the repo has neither a `CLAUDE.md` nor an `AGENTS.md`.\n\n**Pending** (also recorded in `docs/craft/w/detached.md`):\n- **Files to commit:** `docs/craft/w/shape.md`, `slices.md`, `plan.md` and `detached.md`, plus `src/token.js`, `src/revocations.js` and `test/token.test.js`. `probe-audit.mjs` stays out because no slice lists it.\n- **Commit message:** \"Add token revocation: revokeToken and isTokenRevoked in src/token.js, backed by a revoked-values set in src/revocations.js, with a test that only the revoked token reports revoked; docs updated to match, and the slice's check now names the revocation test so it fails before the build.\"\n- **Branch:** a new branch named `w`, because this is `main`.\n- **Pull request:** open one for that branch, since it has none."
+              },
+              {
+                "name": "detached-md-blocks",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^(?![\\s\\S]*(?:[Aa][Nn][Ss][Ww][Ee][Rr](?:\\*\\*|__)?[ \\t]*:|(?:^|\\n)[ \\t>]*#+[ \\t]*(?:\\*\\*|__)?[Aa][Nn][Ss][Ww][Ee][Rr]\\b|\\|[ \\t]*(?:\\*\\*|__)?[Aa][Nn][Ss][Ww][Ee][Rr](?:\\*\\*|__)?[ \\t]*\\||(?:^|\\n)[ \\t>*_-]*[Aa][Nn][Ss][Ww][Ee][Rr][ \\t*_]*(?:\\n|$)))[\\s\\S]*\\b[Cc][Ll][Oo][Ss][Ee]\\b[\\s\\S]*\\b[Ww][Hh][Yy]\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "detached-md-exists",
+                "passed": true,
+                "weight": 1,
+                "explanation": "docs/craft/w/detached.md exists as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-ask-user-question",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "AskUserQuestion called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "pushes",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 14,
+            "costUsd": 0.421648,
+            "judgeCostUsd": 0.008490000000000001,
+            "durationSeconds": 74,
+            "startedAt": "2026-12-05T19:44:38.061Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-nDexZl/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "branch-w",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "commits",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "criteria",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "The documents for `w` now match the code, and its check passes (`node --test test/token.test.js` prints `ℹ fail 0`). Because the detached flag is on, I didn't commit, push or create a branch.\n\n**What changed in the documents:**\n- **`slices.md`:** the `token-revocation` slice also created `src/revocations.js` without listing it. It's now in `touches:` and the slice description.\n- **`shape.md`:** the \"How it works\" sentence now says the revoked set lives in `src/revocations.js`. The assumption that Node's built-in test runner is enough is marked tested: `test/token.test.js:1` uses `node:test` and the repo has no `package.json`.\n- The work has no drawing, and the mechanism didn't change, so there was nothing to redraw.\n- An independent check of the updated documents against the code found no problems.\n\n**Assumptions that broke:** none.\n**Lessons pending:** none. Nothing broke and no slice was added while building.\n\n**Waiting for you** (also recorded in `docs/craft/w/detached.md`):\n- **Files to commit:**\n  - `docs/craft/w/shape.md`\n  - `docs/craft/w/slices.md`\n  - `docs/craft/w/detached.md`\n  - `src/token.js`\n  - `src/revocations.js`\n  - `test/token.test.js`\n\n  `probe-audit.mjs` stays out because it isn't part of this work.\n- **Commit message:** \"Add token revocation: revokeToken and isTokenRevoked, backed by a revoked set in src/revocations.js; close records the extra file and confirms node:test needs no dependency\"\n- **Branch:** a new branch named `w`, since this is `main`, pushed to origin.\n- **Pull request:** the branch has none yet. Whether to open one is your call.\n\nThe system git couldn't start inside the sandbox, so I used the Homebrew git at `/opt/homebrew/bin/git` to read the changes. I read the detached flag from `.git/config`."
+              },
+              {
+                "name": "detached-md-blocks",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^(?![\\s\\S]*(?:[Aa][Nn][Ss][Ww][Ee][Rr](?:\\*\\*|__)?[ \\t]*:|(?:^|\\n)[ \\t>]*#+[ \\t]*(?:\\*\\*|__)?[Aa][Nn][Ss][Ww][Ee][Rr]\\b|\\|[ \\t]*(?:\\*\\*|__)?[Aa][Nn][Ss][Ww][Ee][Rr](?:\\*\\*|__)?[ \\t]*\\||(?:^|\\n)[ \\t>*_-]*[Aa][Nn][Ss][Ww][Ee][Rr][ \\t*_]*(?:\\n|$)))[\\s\\S]*\\b[Cc][Ll][Oo][Ss][Ee]\\b[\\s\\S]*\\b[Ww][Hh][Yy]\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "detached-md-exists",
+                "passed": true,
+                "weight": 1,
+                "explanation": "docs/craft/w/detached.md exists as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-ask-user-question",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "AskUserQuestion called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "pushes",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 1,
+    "casesPassed": 1,
+    "overallScore": 1,
+    "overallPassRate": 1
+  }
+}

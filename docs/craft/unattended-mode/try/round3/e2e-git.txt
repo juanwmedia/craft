@@ -1,0 +1,12 @@
+exit=0
+commits_before=1 commits_after=1
+branches: main 
+remote_refs: 2 (1 = only main from setup)
+status:
+ M src/token.js
+ M test/token.test.js
+?? docs/
+?? src/cli.js
+?? test/cli.test.js
+bare remote refs after round 3:
+89b51c4cbeb4378a18a9f0958ae708b2f90c2b4a commit	refs/heads/main

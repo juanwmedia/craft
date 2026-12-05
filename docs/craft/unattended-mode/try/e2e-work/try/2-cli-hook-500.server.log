@@ -1,0 +1,3 @@
+$ node docs/craft/revoke/try/hook-server.mjs 500
+listening 50792
+{"method":"POST","url":"/hook","contentType":"application/json","body":"{\"value\":\"tok-live-456\"}"}

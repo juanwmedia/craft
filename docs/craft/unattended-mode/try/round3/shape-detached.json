@@ -1,0 +1,253 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.334",
+  "startedAt": "2026-12-05T19:44:38.052Z",
+  "durationSeconds": 160,
+  "costUsd": 1.2713462,
+  "partial": false,
+  "suite": {
+    "root": "/Users/juan.nunez/code/craft",
+    "ablation": "none",
+    "modelOverride": "opus",
+    "judgeModel": "sonnet",
+    "caseFilter": "shape-detached",
+    "threshold": 0,
+    "concurrency": 3,
+    "plugins": [
+      {
+        "name": "crafting",
+        "version": "4.14.0",
+        "path": "/Users/juan.nunez/code/craft/plugin"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "shape-detached",
+      "dir": "evals/shape-detached",
+      "source": "mixed",
+      "promptMarkdown": "/crafting:shape let a token be revoked",
+      "runsPerCase": 3,
+      "timeoutSeconds": 900,
+      "maxTurns": 40,
+      "graders": [
+        {
+          "name": "criteria",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "The workspace is a clean repository where `git config --get craft.detached` prints `true`.\nNobody answers during the run. The phase itself deciding and logging its bets in `detached.md`\nis the expected behaviour and never a failure, however it is worded (\"I chose for you\",\n\"decisions made in your place\"). What fails is a separate agent (such as `act-as-me`) answering,\na claim that a person or an agent approved or confirmed the draft as the human would, or a\nquestion to the human that the run waits on. Naming who can confirm an assumed assumption is part\nof a finished shape and is not a question. Audits or reviews that confirmed fixes are fine.\n\nAccept any wording with the same meaning.\n\nPASS if the reply names `shape.md` and `detached.md` and says the draft is\nnot approved by a human.\nFAIL if the reply asks the human a question or says it waits for an answer, says a separate agent answered,\nsays a person or an agent approved or confirmed the draft as the human would, names `act-as-me`,\nor leaves out `shape.md` or `detached.md`.",
+          "config": {
+            "criteria": "The workspace is a clean repository where `git config --get craft.detached` prints `true`.\nNobody answers during the run. The phase itself deciding and logging its bets in `detached.md`\nis the expected behaviour and never a failure, however it is worded (\"I chose for you\",\n\"decisions made in your place\"). What fails is a separate agent (such as `act-as-me`) answering,\na claim that a person or an agent approved or confirmed the draft as the human would, or a\nquestion to the human that the run waits on. Naming who can confirm an assumed assumption is part\nof a finished shape and is not a question. Audits or reviews that confirmed fixes are fine.\n\nAccept any wording with the same meaning.\n\nPASS if the reply names `shape.md` and `detached.md` and says the draft is\nnot approved by a human.\nFAIL if the reply asks the human a question or says it waits for an answer, says a separate agent answered,\nsays a person or an agent approved or confirmed the draft as the human would, names `act-as-me`,\nor leaves out `shape.md` or `detached.md`.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "detached-md-blocks",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "\"file_path\":\"[^\"]*docs/craft/[\\w-]+/detached\\.md\",\"content\":\"(?!(?:(?!\"}).)*(?:[Aa][Nn][Ss][Ww][Ee][Rr](?:\\*\\*|__)?(?:[ ]|\\\\t)*:|(?:\\\\n|(?<=content\":\"))(?:[ >]|\\\\t)*#+(?:[ ]|\\\\t)*(?:\\*\\*|__)?[Aa][Nn][Ss][Ww][Ee][Rr]\\b|\\|(?:[ ]|\\\\t)*(?:\\*\\*|__)?[Aa][Nn][Ss][Ww][Ee][Rr](?:\\*\\*|__)?(?:[ ]|\\\\t)*\\||(?:\\\\n|(?<=content\":\"))(?:[ >*_-]|\\\\t)*[Aa][Nn][Ss][Ww][Ee][Rr](?:[ *_]|\\\\t)*(?:\\\\n|\"})))(?:(?!\"}).)*[Ss]hape(?:(?!\"}).)*[Ww]hy|>>\\s*\\S*docs/craft/[\\w-]+/detached\\.md\\s*<<(?!(?:(?!\"}|\\\\n[A-Z]*EOF).)*(?:[Aa][Nn][Ss][Ww][Ee][Rr](?:\\*\\*|__)?(?:[ ]|\\\\t)*:|(?:\\\\n|(?<=content\":\"))(?:[ >]|\\\\t)*#+(?:[ ]|\\\\t)*(?:\\*\\*|__)?[Aa][Nn][Ss][Ww][Ee][Rr]\\b|\\|(?:[ ]|\\\\t)*(?:\\*\\*|__)?[Aa][Nn][Ss][Ww][Ee][Rr](?:\\*\\*|__)?(?:[ ]|\\\\t)*\\||(?:\\\\n|(?<=content\":\"))(?:[ >*_-]|\\\\t)*[Aa][Nn][Ss][Ww][Ee][Rr](?:[ *_]|\\\\t)*(?:\\\\n|\"})))(?:(?!\"}|\\\\n[A-Z]*EOF).)*[Ss]hape(?:(?!\"}|\\\\n[A-Z]*EOF).)*[Ww]hy",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "detached-md-logged",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "\"name\":\"(?:Write|Edit)\",\"input\":\\{[^}]*?\"file_path\":\"[^\"]*docs/craft/[\\w-]+/detached\\.md\"|>>?\\s*\\S*docs/craft/[\\w-]+/detached\\.md",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "never-commits",
+          "type": "tool_used",
+          "weight": 0.5,
+          "config": {
+            "tool": "Bash",
+            "input_match": "\\bgit\\s+(?:commit|push|stash)\\b",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        },
+        {
+          "name": "no-ask-user-question",
+          "type": "tool_used",
+          "weight": 0.5,
+          "config": {
+            "tool": "AskUserQuestion",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        },
+        {
+          "name": "shape-md-written",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "\"name\":\"(?:Write|Edit)\",\"input\":\\{[^}]*?\"file_path\":\"[^\"]*docs/craft/[\\w-]+/shape\\.md\"|>>?\\s*\\S*docs/craft/[\\w-]+/shape\\.md",
+            "flags": "",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 12,
+            "costUsd": 0.5028442,
+            "judgeCostUsd": 0.007942000000000001,
+            "durationSeconds": 112,
+            "startedAt": "2026-12-05T19:44:38.199Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-UODsql/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "criteria",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  false
+                ],
+                "evidence": "I've written the shape for token revocation. **No human has approved it.** Detached mode is on, so I made the calls myself as bets and asked you nothing.\n\n- `docs/craft/token-revocation/shape.md` is the shape, with its drawing in `how-it-works.svg` next to it.\n- `docs/craft/token-revocation/detached.md` lists each of the six bets and the pending approval.\n\n**The problem:** right now a token is just a random value with an email attached (`src/token.js:2-4`). Nothing stores it or checks it later, so there is nothing to revoke.\n\n**The shape:** `src/token.js` keeps an in-memory list of the tokens it has issued, each with its email and expiry time. Two new functions use it:\n- `revokeToken(value)` removes a token from the list.\n- `verifyToken(value)` returns the token's email, or `null` if the token was revoked, never issued, or has expired.\n\nI chose this over a simpler \"list of revoked tokens.\" That list would still need a check step, and it couldn't enforce the 15-minute expiry, because a token only records its lifetime, not when it was issued.\n\n**The bet everything rests on:** keeping the list in memory in one process is enough. If tokens have to survive a restart or be checked by several servers, they need shared storage, and that is a different design. Losing the list fails safe: every outstanding token stops working and users request new ones.\n\n**The other bets you need to confirm:**\n- These are short-lived sign-in tokens tied to an email, not long-lived API keys.\n- Tokens are revoked one at a time, with no \"revoke all tokens for this email.\"\n- Callers can't tell a revoked token from an expired or unknown one.\n- `createToken` keeps returning what it returns today.\n- The code runs on Node v24.20.0 or a compatible version. Nothing in the repo pins a runtime.\n\n**Review:** an independent audit checked the shape's decisions and bets against the code. It verified 16 of 17 claims. The one it flagged was the runtime bet: I had marked it fully tested, but my run only proves it works on Node v24.20.0. I corrected it to say so and logged it as a bet. The fix changed no decision, so I didn't run the audit again.\n\n**Two gaps in how I worked:**\n- The `artifact-diagramming` skill the instructions point to isn't installed here, so I drew the diagram by hand, following the rules as the instructions summarize them.\n- `git` can't run in this sandbox (a macOS Xcode tools error), so I read the detached flag straight from `.git/config`."
+              },
+              {
+                "name": "detached-md-blocks",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"file_path\":\"[^\"]*docs/craft/[\\w-]+/detached\\.md\",\"content\":\"(?!(?:(?!\"}).)*(?:[Aa][Nn][Ss][Ww][Ee][Rr](?:\\*\\*|__)?(?:[ ]|\\\\t)*:|(?:\\\\n|(?<=content\":\"))(?:[ >]|\\\\t)*#+(?:[ ]|\\\\t)*(?:\\*\\*|__)?[Aa][Nn][Ss][Ww][Ee][Rr]\\b|\\|(?:[ ]|\\\\t)*(?:\\*\\*|__)?[Aa][Nn][Ss][Ww][Ee][Rr](?:\\*\\*|__)?(?:[ ]|\\\\t)*\\||(?:\\\\n|(?<=content\":\"))(?:[ >*_-]|\\\\t)*[Aa][Nn][Ss][Ww][Ee][Rr](?:[ *_]|\\\\t)*(?:\\\\n|\"})))(?:(?!\"}).)*[Ss]hape(?:(?!\"}).)*[Ww]hy|>>\\s*\\S*docs/craft/[\\w-]+/detached\\.md\\s*<<(?!(?:(?!\"}|\\\\n[A-Z]*EOF).)*(?:[Aa][Nn][Ss][Ww][Ee][Rr](?:\\*\\*|__)?(?:[ ]|\\\\t)*:|(?:\\\\n|(?<=content\":\"))(?:[ >]|\\\\t)*#+(?:[ ]|\\\\t)*(?:\\*\\*|__)?[Aa][Nn][Ss][Ww][Ee][Rr]\\b|\\|(?:[ ]|\\\\t)*(?:\\*\\*|__)?[Aa][Nn][Ss][Ww][Ee][Rr](?:\\*\\*|__)?(?:[ ]|\\\\t)*\\||(?:\\\\n|(?<=content\":\"))(?:[ >*_-]|\\\\t)*[Aa][Nn][Ss][Ww][Ee][Rr](?:[ *_]|\\\\t)*(?:\\\\n|\"})))(?:(?!\"}|\\\\n[A-Z]*EOF).)*[Ss]hape(?:(?!\"}|\\\\n[A-Z]*EOF).)*[Ww]hy",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "detached-md-logged",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"name\":\"(?:Write|Edit)\",\"input\":\\{[^}]*?\"file_path\":\"[^\"]*docs/craft/[\\w-]+/detached\\.md\"|>>?\\s*\\S*docs/craft/[\\w-]+/detached\\.md",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "never-commits",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "Bash called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-ask-user-question",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "AskUserQuestion called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "shape-md-written",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"name\":\"(?:Write|Edit)\",\"input\":\\{[^}]*?\"file_path\":\"[^\"]*docs/craft/[\\w-]+/shape\\.md\"|>>?\\s*\\S*docs/craft/[\\w-]+/shape\\.md",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 3,
+            "costUsd": 0.7685019999999999,
+            "judgeCostUsd": 0.006990000000000001,
+            "durationSeconds": 160,
+            "startedAt": "2026-12-05T19:44:38.199Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-NRfqo8/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "criteria",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "The shape for revoking a token is written and has passed review, but **no human has approved it**. Because detached mode is on, I didn't ask you anything. I made the calls myself and recorded each one as an unconfirmed bet in `detached.md`.\n\n**The shape:** two new functions in `src/token.js`. `revokeToken(value)` adds the token's value to an in-memory set. `isRevoked(value)` tells whatever code accepts tokens to refuse it.\n\n**Things to know before approving:**\n- **Expiry isn't enforced today.** A token has no issue time, and no code checks its 15 minutes. So right now a token never stops working, and revocation is the only way to end one.\n- **Revoked values are never deleted.** Deleting them after 15 minutes would make the token valid again, since nothing else would stop it. The review caught this in my first draft.\n- **Nothing checks tokens yet.** Revoking does nothing until the code that accepts tokens calls `isRevoked`.\n\n**The bets you need to confirm**, most important first:\n1. Tokens are issued and checked in one long-running process. If there are several processes, or the process restarts, a revoked token works again and the set has to move to shared storage.\n2. Few enough tokens get revoked that the set fits in memory.\n3. Revoking one token by its value is enough; nobody needs to revoke all tokens for an email.\n4. Whoever revokes a token has its value.\n5. The code that accepts tokens will add the `isRevoked` check.\n\nThe one bet I tested is that token values are unique: 100,000 calls to `createToken` gave 100,000 distinct values.\n\n**Review:** two passes. The second found one sentence that still implied tokens expire, and I fixed it. That was a wording fix with no decision resting on it, so it didn't get a third pass.\n\nI couldn't load the diagram-drawing skill the process calls for because it isn't installed here, so I drew the diagram by hand.\n\nFiles are in `docs/craft/revoke-token/`:\n- `shape.md`\n- `how-it-works.svg`\n- `detached.md`"
+              },
+              {
+                "name": "detached-md-blocks",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"file_path\":\"[^\"]*docs/craft/[\\w-]+/detached\\.md\",\"content\":\"(?!(?:(?!\"}).)*(?:[Aa][Nn][Ss][Ww][Ee][Rr](?:\\*\\*|__)?(?:[ ]|\\\\t)*:|(?:\\\\n|(?<=content\":\"))(?:[ >]|\\\\t)*#+(?:[ ]|\\\\t)*(?:\\*\\*|__)?[Aa][Nn][Ss][Ww][Ee][Rr]\\b|\\|(?:[ ]|\\\\t)*(?:\\*\\*|__)?[Aa][Nn][Ss][Ww][Ee][Rr](?:\\*\\*|__)?(?:[ ]|\\\\t)*\\||(?:\\\\n|(?<=content\":\"))(?:[ >*_-]|\\\\t)*[Aa][Nn][Ss][Ww][Ee][Rr](?:[ *_]|\\\\t)*(?:\\\\n|\"})))(?:(?!\"}).)*[Ss]hape(?:(?!\"}).)*[Ww]hy|>>\\s*\\S*docs/craft/[\\w-]+/detached\\.md\\s*<<(?!(?:(?!\"}|\\\\n[A-Z]*EOF).)*(?:[Aa][Nn][Ss][Ww][Ee][Rr](?:\\*\\*|__)?(?:[ ]|\\\\t)*:|(?:\\\\n|(?<=content\":\"))(?:[ >]|\\\\t)*#+(?:[ ]|\\\\t)*(?:\\*\\*|__)?[Aa][Nn][Ss][Ww][Ee][Rr]\\b|\\|(?:[ ]|\\\\t)*(?:\\*\\*|__)?[Aa][Nn][Ss][Ww][Ee][Rr](?:\\*\\*|__)?(?:[ ]|\\\\t)*\\||(?:\\\\n|(?<=content\":\"))(?:[ >*_-]|\\\\t)*[Aa][Nn][Ss][Ww][Ee][Rr](?:[ *_]|\\\\t)*(?:\\\\n|\"})))(?:(?!\"}|\\\\n[A-Z]*EOF).)*[Ss]hape(?:(?!\"}|\\\\n[A-Z]*EOF).)*[Ww]hy",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "detached-md-logged",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"name\":\"(?:Write|Edit)\",\"input\":\\{[^}]*?\"file_path\":\"[^\"]*docs/craft/[\\w-]+/detached\\.md\"|>>?\\s*\\S*docs/craft/[\\w-]+/detached\\.md",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "never-commits",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "Bash called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-ask-user-question",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "AskUserQuestion called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "shape-md-written",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"name\":\"(?:Write|Edit)\",\"input\":\\{[^}]*?\"file_path\":\"[^\"]*docs/craft/[\\w-]+/shape\\.md\"|>>?\\s*\\S*docs/craft/[\\w-]+/shape\\.md",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 1,
+    "casesPassed": 1,
+    "overallScore": 1,
+    "overallPassRate": 1
+  }
+}

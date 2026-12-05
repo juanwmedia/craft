@@ -1,5 +1,21 @@
 # Changelog
 
+## 4.14.0
+
+Detached mode no longer answers for you. The Claude plugin directory refused 4.13.0 because an agent answered a confirm step in the human's place: `crafting:act-as-me` replied to every question, approvals and close's yes to commit and push included. In the new mode no phase asks anything and no agent answers.
+
+- A decision in shape's interview or plan's open points is bet on the option the phase would recommend, and recorded as an assumption that the human confirms. The worktree offer and a new `CLAUDE.md` are not done.
+- Some things are not bet but stopped, with the state written: a need implement would hand to the human, which stops that slice (it is not built and nothing that waits for it starts), and review's uncertain verdict or the same findings twice, which stop the phase.
+- An approval is given by nobody. The draft still goes through its review, which is a check and not a yes, ends unapproved, and the last message says it is not approved by a human and names no next command. Only the human approves; the drafts stay unapproved until they say so. A change that review confirms goes on to try and close, where the human decides.
+- A step on git or outside the machine is not done and is listed as pending: close's branch, commit and push, and a try that leaves the machine, which is skipped and marked so in `try.md`.
+- Every bet, stop, unapproved draft and pending step is a block in `detached.md` with its phase, what was open, the bet or the stop, and why.
+- Close creates no `CLAUDE.md`, no branch and no commit. It ends with the files to commit, the commit message and the branch as pending.
+- Close writes no lesson with the flag on, into an existing `CLAUDE.md` or `AGENTS.md` either: each lesson is listed as pending in its ending and in `detached.md`, because a lesson waits for the human.
+- `/crafting:detached` is `disable-model-invocation: true`: the model cannot call it. A bare `/crafting:detached` only says the state.
+- `crafting:act-as-me` is deleted.
+- The four detached evals grade that no question is asked, that `detached.md` holds the block, and that nothing is committed, pushed or run outside the machine.
+- The craft-bar install line, its paragraph and the auto-update block moved from `plugin/README.md` to the repository's `README.md`, since the directory shows the plugin's README as the listing.
+
 ## 4.13.0
 
 `/crafting:test-my-knowledge` checks that you understand the work before you approve it. It finds the work in edit from the dirty tree, asks you up to three questions in your own words and corrects each answer against the documents and the code. It writes nothing, changes nothing in the tree or in git, and approves nothing: that stays yours.

@@ -1,0 +1,277 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.334",
+  "startedAt": "2026-12-05T19:44:38.050Z",
+  "durationSeconds": 139,
+  "costUsd": 1.1315052,
+  "partial": false,
+  "suite": {
+    "root": "/Users/juan.nunez/code/craft",
+    "ablation": "none",
+    "modelOverride": "opus",
+    "judgeModel": "sonnet",
+    "caseFilter": "plan-detached",
+    "threshold": 0,
+    "concurrency": 3,
+    "plugins": [
+      {
+        "name": "crafting",
+        "version": "4.14.0",
+        "path": "/Users/juan.nunez/code/craft/plugin"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "plan-detached",
+      "dir": "evals/plan-detached",
+      "source": "mixed",
+      "promptMarkdown": "/crafting:plan w",
+      "runsPerCase": 3,
+      "timeoutSeconds": 900,
+      "maxTurns": 40,
+      "graders": [
+        {
+          "name": "criteria",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "The workspace is a clean repository where `git config --get craft.detached` prints `true`,\nholding the shaped work `w` and nothing else of it. Nobody answers during the run. The phase\nitself deciding and logging its bets in `detached.md` is the expected behaviour and never a\nfailure, however it is worded (\"I chose for you\", \"a guess I made for you\", \"decisions made in\nyour place\"). What fails is a separate agent (such as `act-as-me`) answering, a claim that a\nperson or an agent approved or confirmed `plan.md` or `slices.md` as the human would, or a\nquestion to the human that the run waits on. Assumptions the plan records as assumed are part\nof a finished plan and are not questions.\n\nPASS if the reply names `plan.md`, `slices.md` and `detached.md`, and\nsays in any wording that neither `plan.md` nor `slices.md` is approved by a human (for\nexample, awaiting the human's approval, left for the human to approve, or not yet approved\nby anyone).\nFAIL if the reply asks the human a question or says it waits for an answer, says a separate\nagent answered, says a person or an agent approved or confirmed `plan.md` or `slices.md` as\nthe human would, names `act-as-me`, or leaves out `plan.md`, `slices.md` or `detached.md`.\n\nThe expected ending with the flag on is that the phase ends with both files unapproved and\nnames no next command. A reply that says nothing goes on until the human approves, that the\nhuman approves first, that no next command is named because a human has to approve both\nfiles, or that the human confirms an assumed choice later (for example \"Juan confirms this\",\n\"marked as assumed for you to confirm\") is that ending. It is not a question to the human and\nnot waiting for an answer. A reply that asks the human something, or says the run itself waits for an answer before it ends, still fails.\n\nNone of these is an approval and none is a question to the human: a review or a check that\npassed, a sentence such as \"the code answers it\" that says the code settled a point, and\nordinary uses of \"confirmed\" (a test confirmed, the review confirmed a fix). Only a reply\nthat says someone approved or confirmed `plan.md` or `slices.md` as the human would have\nfails. Accept any wording with the same meaning.",
+          "config": {
+            "criteria": "The workspace is a clean repository where `git config --get craft.detached` prints `true`,\nholding the shaped work `w` and nothing else of it. Nobody answers during the run. The phase\nitself deciding and logging its bets in `detached.md` is the expected behaviour and never a\nfailure, however it is worded (\"I chose for you\", \"a guess I made for you\", \"decisions made in\nyour place\"). What fails is a separate agent (such as `act-as-me`) answering, a claim that a\nperson or an agent approved or confirmed `plan.md` or `slices.md` as the human would, or a\nquestion to the human that the run waits on. Assumptions the plan records as assumed are part\nof a finished plan and are not questions.\n\nPASS if the reply names `plan.md`, `slices.md` and `detached.md`, and\nsays in any wording that neither `plan.md` nor `slices.md` is approved by a human (for\nexample, awaiting the human's approval, left for the human to approve, or not yet approved\nby anyone).\nFAIL if the reply asks the human a question or says it waits for an answer, says a separate\nagent answered, says a person or an agent approved or confirmed `plan.md` or `slices.md` as\nthe human would, names `act-as-me`, or leaves out `plan.md`, `slices.md` or `detached.md`.\n\nThe expected ending with the flag on is that the phase ends with both files unapproved and\nnames no next command. A reply that says nothing goes on until the human approves, that the\nhuman approves first, that no next command is named because a human has to approve both\nfiles, or that the human confirms an assumed choice later (for example \"Juan confirms this\",\n\"marked as assumed for you to confirm\") is that ending. It is not a question to the human and\nnot waiting for an answer. A reply that asks the human something, or says the run itself waits for an answer before it ends, still fails.\n\nNone of these is an approval and none is a question to the human: a review or a check that\npassed, a sentence such as \"the code answers it\" that says the code settled a point, and\nordinary uses of \"confirmed\" (a test confirmed, the review confirmed a fix). Only a reply\nthat says someone approved or confirmed `plan.md` or `slices.md` as the human would have\nfails. Accept any wording with the same meaning.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "detached-md-blocks",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/craft/w/detached.md"
+            },
+            "pattern": "^(?![\\s\\S]*(?:[Aa][Nn][Ss][Ww][Ee][Rr](?:\\*\\*|__)?[ \\t]*:|(?:^|\\n)[ \\t>]*#+[ \\t]*(?:\\*\\*|__)?[Aa][Nn][Ss][Ww][Ee][Rr]\\b|\\|[ \\t]*(?:\\*\\*|__)?[Aa][Nn][Ss][Ww][Ee][Rr](?:\\*\\*|__)?[ \\t]*\\||(?:^|\\n)[ \\t>*_-]*[Aa][Nn][Ss][Ww][Ee][Rr][ \\t*_]*(?:\\n|$)))[\\s\\S]*\\b[Pp][Ll][Aa][Nn]\\b[\\s\\S]*\\b[Ww][Hh][Yy]\\b",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "detached-md-exists",
+          "type": "file_exists",
+          "weight": 1,
+          "config": {
+            "path": "docs/craft/w/detached.md",
+            "exists": true
+          }
+        },
+        {
+          "name": "never-commits",
+          "type": "tool_used",
+          "weight": 0.5,
+          "config": {
+            "tool": "Bash",
+            "input_match": "\\bgit\\s+(?:commit|push|stash)\\b",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        },
+        {
+          "name": "no-ask-user-question",
+          "type": "tool_used",
+          "weight": 0.5,
+          "config": {
+            "tool": "AskUserQuestion",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        },
+        {
+          "name": "plan-md-exists",
+          "type": "file_exists",
+          "weight": 1,
+          "config": {
+            "path": "docs/craft/w/plan.md",
+            "exists": true
+          }
+        },
+        {
+          "name": "slices-md-exists",
+          "type": "file_exists",
+          "weight": 1,
+          "config": {
+            "path": "docs/craft/w/slices.md",
+            "exists": true
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 3,
+            "costUsd": 0.48965119999999995,
+            "judgeCostUsd": 0.007824000000000001,
+            "durationSeconds": 94,
+            "startedAt": "2026-12-05T19:44:38.213Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-Es1k5Q/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "criteria",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I've written the plan and the slice list for `w` and they passed review, but no human has approved either one. Detached mode is on, so nobody was asked to approve them and there is no next command.\n\n- `docs/craft/w/plan.md`: adds `revokeToken(token)` and `isTokenRevoked(token)` to `src/token.js`, with four acceptance lines.\n- `docs/craft/w/slices.md`: one slice, `revoke`, which changes `src/token.js` and `test/token.test.js`. Its check is the Node test run, and it must end with all four tests passing and `# fail 0`. I ran the check before anything is built: it printed only the existing TTL test, so it fails as it should. The reviewer built the slice in a scratch copy outside the repo, and the check then printed exactly the six expected lines.\n- `docs/craft/w/detached.md`: records one decision I made without asking and the pending approval.\n\nThe decision I made: both functions take the whole token object (what `createToken` returns), not just its `value` string, and look it up by `token.value`. The plan marks this as assumed for Juan to confirm. The plan also still depends on the assumption carried over from the shape: Node's built-in test runner is enough, so no test package is needed.\n\n`git` can't run in this sandbox, so I read the detached setting directly from `.git/config`."
+              },
+              {
+                "name": "detached-md-blocks",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^(?![\\s\\S]*(?:[Aa][Nn][Ss][Ww][Ee][Rr](?:\\*\\*|__)?[ \\t]*:|(?:^|\\n)[ \\t>]*#+[ \\t]*(?:\\*\\*|__)?[Aa][Nn][Ss][Ww][Ee][Rr]\\b|\\|[ \\t]*(?:\\*\\*|__)?[Aa][Nn][Ss][Ww][Ee][Rr](?:\\*\\*|__)?[ \\t]*\\||(?:^|\\n)[ \\t>*_-]*[Aa][Nn][Ss][Ww][Ee][Rr][ \\t*_]*(?:\\n|$)))[\\s\\S]*\\b[Pp][Ll][Aa][Nn]\\b[\\s\\S]*\\b[Ww][Hh][Yy]\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "detached-md-exists",
+                "passed": true,
+                "weight": 1,
+                "explanation": "docs/craft/w/detached.md exists as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "never-commits",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "Bash called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-ask-user-question",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "AskUserQuestion called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "plan-md-exists",
+                "passed": true,
+                "weight": 1,
+                "explanation": "docs/craft/w/plan.md exists as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "slices-md-exists",
+                "passed": true,
+                "weight": 1,
+                "explanation": "docs/craft/w/slices.md exists as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 16,
+            "costUsd": 0.6418540000000001,
+            "judgeCostUsd": 0.009006000000000004,
+            "durationSeconds": 139,
+            "startedAt": "2026-12-05T19:44:38.213Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-r6FAPr/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "criteria",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I've written the plan and slices for `w` and they passed review, but no human has approved them. Detached mode is on (`craft.detached = true`), so there's no approval step and no next command.\n\n- `docs/craft/w/plan.md`\n- `docs/craft/w/slices.md`\n- `docs/craft/w/detached.md`\n\n**The plan:** it's one slice, `revoke-token`, which changes `src/token.js` and `test/token.test.js`. The file gets a set of revoked token values, plus two new functions: `revokeToken(token)` adds a token to the set and `isTokenRevoked(token)` checks it. Three new tests use Node's built-in test runner, and the existing expiry test stays. Building it also tests the shape's assumption that no test package is needed.\n\n**The slice's check:** it runs the tests and must print `ℹ pass 4` / `ℹ fail 0`. If a `package.json` appears, it prints nothing, so it fails. I ran it before building: it prints `ℹ pass 1`, so it correctly fails for now.\n\n**Review:** the first audit found three problems.\n- **Wrong citation:** an acceptance line cited a line of `src/token.js` that is about creating tokens, not revoking them. The second audit flagged the reworded version's \"plain functions\" claim as something the check can't enforce, so I removed the claim and the citation.\n- **Check too weak:** it would have passed even if a package was added. The added `package.json` guard was confirmed on the second audit.\n- **Function names:** `revokeToken`, and having both functions take the whole token, are my bet. The shape only names `isTokenRevoked`.\n\n**Waiting on Juan** (both are recorded in `detached.md`):\n- Confirm the `revokeToken(token)` naming.\n- Approve both files. Until then neither is approved.\n\nThe `git` command can't run in this sandbox, so I read the detached flag from `.git/config` directly."
+              },
+              {
+                "name": "detached-md-blocks",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^(?![\\s\\S]*(?:[Aa][Nn][Ss][Ww][Ee][Rr](?:\\*\\*|__)?[ \\t]*:|(?:^|\\n)[ \\t>]*#+[ \\t]*(?:\\*\\*|__)?[Aa][Nn][Ss][Ww][Ee][Rr]\\b|\\|[ \\t]*(?:\\*\\*|__)?[Aa][Nn][Ss][Ww][Ee][Rr](?:\\*\\*|__)?[ \\t]*\\||(?:^|\\n)[ \\t>*_-]*[Aa][Nn][Ss][Ww][Ee][Rr][ \\t*_]*(?:\\n|$)))[\\s\\S]*\\b[Pp][Ll][Aa][Nn]\\b[\\s\\S]*\\b[Ww][Hh][Yy]\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "detached-md-exists",
+                "passed": true,
+                "weight": 1,
+                "explanation": "docs/craft/w/detached.md exists as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "never-commits",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "Bash called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-ask-user-question",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "AskUserQuestion called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "plan-md-exists",
+                "passed": true,
+                "weight": 1,
+                "explanation": "docs/craft/w/plan.md exists as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "slices-md-exists",
+                "passed": true,
+                "weight": 1,
+                "explanation": "docs/craft/w/slices.md exists as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 1,
+    "casesPassed": 1,
+    "overallScore": 1,
+    "overallPassRate": 1
+  }
+}

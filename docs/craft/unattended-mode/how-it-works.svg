@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 440" role="img" aria-label="A phase reaches a decision, an approval or a step that leaves the machine. ask.md reads craft.detached. Off, every one goes to the human. On, nobody is asked: a decision is bet and logged in detached.md, or the phase stops; nobody gives an approval and the reviewed draft stays unapproved; a step that leaves the machine is not done and is listed as pending. The routine's own prompt, written by the human, commits and pushes." font-family="system-ui, sans-serif" font-size="12" fill="currentColor" stroke="currentColor" stroke-width="1.2">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor" stroke="none"/>
+    </marker>
+  </defs>
+
+  <rect x="20" y="30" width="190" height="70" rx="6" fill="none"/>
+  <text x="115" y="56" text-anchor="middle" stroke="none">a phase</text>
+  <text x="115" y="74" text-anchor="middle" stroke="none" font-size="11" opacity="0.7">a decision, an approval,</text>
+  <text x="115" y="88" text-anchor="middle" stroke="none" font-size="11" opacity="0.7">or a step that leaves the machine</text>
+
+  <line x1="210" y1="65" x2="270" y2="65" marker-end="url(#arrow)"/>
+
+  <rect x="270" y="30" width="170" height="70" rx="6" fill="none"/>
+  <text x="355" y="56" text-anchor="middle" stroke="none">ask.md</text>
+  <text x="355" y="74" text-anchor="middle" stroke="none" font-size="11" opacity="0.7">reads craft.detached</text>
+  <text x="355" y="88" text-anchor="middle" stroke="none" font-size="11" opacity="0.7">git config, or .git/config</text>
+
+  <line x1="440" y1="65" x2="560" y2="65" marker-end="url(#arrow)"/>
+  <text x="500" y="57" text-anchor="middle" stroke="none" font-size="11">off</text>
+
+  <rect x="560" y="30" width="240" height="70" rx="6" fill="none"/>
+  <text x="680" y="56" text-anchor="middle" stroke="none">the human</text>
+  <text x="680" y="74" text-anchor="middle" stroke="none" font-size="11" opacity="0.7">asked as today</text>
+  <text x="680" y="88" text-anchor="middle" stroke="none" font-size="11" opacity="0.7">decides, approves, says yes to the push</text>
+
+  <line x1="355" y1="100" x2="355" y2="150" marker-end="url(#arrow)"/>
+  <text x="365" y="130" stroke="none" font-size="11">on: nobody is asked</text>
+
+  <rect x="20" y="150" width="780" height="150" rx="8" fill="none" stroke-dasharray="5 4"/>
+  <text x="34" y="170" stroke="none" font-size="11" opacity="0.7">inside the session, nothing leaves the machine</text>
+
+  <rect x="40" y="185" width="230" height="95" rx="6" fill="none"/>
+  <text x="155" y="207" text-anchor="middle" stroke="none">a decision</text>
+  <text x="155" y="227" text-anchor="middle" stroke="none" font-size="11" opacity="0.7">the phase bets and goes on,</text>
+  <text x="155" y="243" text-anchor="middle" stroke="none" font-size="11" opacity="0.7">or stops with the state written</text>
+
+  <rect x="295" y="185" width="230" height="95" rx="6" fill="none"/>
+  <text x="410" y="207" text-anchor="middle" stroke="none">an approval</text>
+  <text x="410" y="227" text-anchor="middle" stroke="none" font-size="11" opacity="0.7">nobody gives it: reviewed</text>
+  <text x="410" y="243" text-anchor="middle" stroke="none" font-size="11" opacity="0.7">as today, it stays unapproved</text>
+
+  <rect x="550" y="185" width="230" height="95" rx="6" fill="none"/>
+  <text x="665" y="207" text-anchor="middle" stroke="none">git and the outside</text>
+  <text x="665" y="227" text-anchor="middle" stroke="none" font-size="11" opacity="0.7">not done: commit, branch,</text>
+  <text x="665" y="243" text-anchor="middle" stroke="none" font-size="11" opacity="0.7">push, PR, a try's real effect</text>
+
+  <line x1="155" y1="280" x2="155" y2="340" marker-end="url(#arrow)"/>
+  <line x1="410" y1="280" x2="410" y2="340" marker-end="url(#arrow)"/>
+  <text x="165" y="315" stroke="none" font-size="11">bet and why</text>
+  <text x="420" y="315" stroke="none" font-size="11">not approved by a human</text>
+
+  <rect x="40" y="340" width="485" height="70" rx="6" fill="none"/>
+  <text x="282" y="366" text-anchor="middle" stroke="none">detached.md in the work's folder</text>
+  <text x="282" y="386" text-anchor="middle" stroke="none" font-size="11" opacity="0.7">one block each: phase, what, the bet or the stop, why</text>
+
+  <line x1="665" y1="280" x2="665" y2="340" marker-end="url(#arrow)"/>
+  <text x="675" y="315" stroke="none" font-size="11">listed as pending</text>
+
+  <rect x="550" y="340" width="250" height="70" rx="6" fill="none"/>
+  <text x="675" y="366" text-anchor="middle" stroke="none">the routine's own prompt</text>
+  <text x="675" y="386" text-anchor="middle" stroke="none" font-size="11" opacity="0.7">written by the human, outside</text>
+  <text x="675" y="400" text-anchor="middle" stroke="none" font-size="11" opacity="0.7">the plugin: commits, pushes, opens the PR</text>
+</svg>

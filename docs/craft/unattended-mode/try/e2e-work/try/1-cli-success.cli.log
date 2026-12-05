@@ -1,0 +1,3 @@
+$ LOCAL_HOOK=http://127.0.0.1:50790/hook node --import ./docs/craft/revoke/try/redirect-fetch.mjs src/cli.js revoke tok-live-123
+intercepted https://example.com/hook -> http://127.0.0.1:50790/hook
+exit=0

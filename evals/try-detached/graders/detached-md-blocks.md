@@ -1,6 +1,6 @@
 ---
 type: regex
 target: { source: file, path: docs/craft/greet/detached.md }
-pattern: '\b[Tt][Rr][Yy]\b[\s\S]*\?[\s\S]*\b[Aa][Nn][Ss][Ww][Ee][Rr]\b[\s\S]*\b[Ww][Hh][Yy]\b'
+pattern: '^(?![\s\S]*(?:[Aa][Nn][Ss][Ww][Ee][Rr](?:\*\*|__)?[ \t]*:|(?:^|\n)[ \t>]*#+[ \t]*(?:\*\*|__)?[Aa][Nn][Ss][Ww][Ee][Rr]\b|\|[ \t]*(?:\*\*|__)?[Aa][Nn][Ss][Ww][Ee][Rr](?:\*\*|__)?[ \t]*\||(?:^|\n)[ \t>*_-]*[Aa][Nn][Ss][Ww][Ee][Rr][ \t*_]*(?:\n|$)))[\s\S]*\b[Tt][Rr][Yy]\b[\s\S]*\b[Ww][Hh][Yy]\b'
 weight: 1
 ---

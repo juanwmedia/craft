@@ -1,0 +1,7 @@
+$ node --input-type=module -e '<revoke and read in one process>'
+fresh a revoked: false
+after revokeToken(a), a revoked: true
+b never revoked, b revoked: false
+isTokenRevoked({ value: a.value }): true
+VALUE ecd1b405-c3a1-4782-8e73-0ea9b6897d3f
+exit=0

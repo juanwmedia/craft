@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" role="img" aria-label="revokeToken adds the token value to an in-memory set that isTokenRevoked reads; the CLI revokes in its own process, then POSTs the value to the hook, and the set dies when the process exits" font-family="system-ui, sans-serif" font-size="12" fill="none" stroke="currentColor">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="currentColor" stroke="none"/>
+    </marker>
+  </defs>
+
+  <rect x="20" y="40" width="150" height="44" rx="6"/>
+  <text x="95" y="66" text-anchor="middle" fill="currentColor" stroke="none">node src/cli.js revoke</text>
+
+  <rect x="290" y="40" width="180" height="44" rx="6"/>
+  <text x="380" y="66" text-anchor="middle" fill="currentColor" stroke="none">revokeToken({ value })</text>
+
+  <rect x="290" y="170" width="180" height="44" rx="6" stroke="#d9480f"/>
+  <text x="380" y="190" text-anchor="middle" fill="currentColor" stroke="none">revoked values</text>
+  <text x="380" y="205" text-anchor="middle" fill="currentColor" stroke="none" font-size="11">new in-memory Set (src/token.js)</text>
+
+  <rect x="20" y="170" width="150" height="44" rx="6"/>
+  <text x="95" y="196" text-anchor="middle" fill="currentColor" stroke="none">isTokenRevoked(token)</text>
+
+  <rect x="580" y="40" width="160" height="44" rx="6" stroke-dasharray="5 4"/>
+  <text x="660" y="66" text-anchor="middle" fill="currentColor" stroke="none">example.com/hook</text>
+
+  <line x1="170" y1="62" x2="288" y2="62" marker-end="url(#arrow)"/>
+  <text x="229" y="55" text-anchor="middle" fill="currentColor" stroke="none">1. revokes</text>
+
+  <line x1="380" y1="84" x2="380" y2="168" marker-end="url(#arrow)"/>
+  <text x="388" y="130" fill="currentColor" stroke="none">adds token.value (new)</text>
+
+  <line x1="290" y1="192" x2="172" y2="192" marker-end="url(#arrow)"/>
+  <text x="231" y="185" text-anchor="middle" fill="currentColor" stroke="none">has(value)</text>
+
+  <path d="M95,40 V20 H660 V38" marker-end="url(#arrow)"/>
+  <text x="380" y="15" text-anchor="middle" fill="currentColor" stroke="none">2. POST {"value"} (REVOKE_HOOK_URL overrides)</text>
+
+  <line x1="20" y1="255" x2="740" y2="255" stroke-dasharray="3 4"/>
+  <text x="380" y="280" text-anchor="middle" fill="#d9480f" stroke="none">process boundary: the Set lives only as long as the process that filled it</text>
+</svg>

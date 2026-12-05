@@ -1,0 +1,4 @@
+$ REVOKE_HOOK_URL=http://127.0.0.1:58014/hook node src/cli.js revoke
+usage: node src/cli.js revoke <value>
+exit=1
+requests=0

@@ -1,0 +1,27 @@
+Validating plugin manifest: /Users/juan.nunez/code/craft/plugin/.claude-plugin/plugin.json
+
+Provides:
+
+  ❯ skills: crafting:close
+  ❯ skills: crafting:detached
+  ❯ skills: crafting:implement
+  ❯ skills: crafting:plan
+  ❯ skills: crafting:shape
+  ❯ skills: crafting:status
+  ❯ skills: crafting:test-my-knowledge
+  ❯ skills: crafting:try
+  ❯ skills: crafting:wtf
+  ❯ agents: crafting:build
+  ❯ agents: crafting:evaluate
+  ❯ agents: crafting:review
+
+Hosts not read for: skills (9)
+
+Plugin directory checks for /Users/juan.nunez/code/craft/plugin. The plugin directory is the catalog that plugins are submitted to; this is a subset of what it runs.
+
+✔ These checks found nothing to report
+
+The directory also runs a safety scan and a policy review that this command does not.
+
+✔ Validation passed
+exit=0

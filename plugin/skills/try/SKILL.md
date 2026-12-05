@@ -11,7 +11,7 @@ Its input is `$ARGUMENTS`, read as `${CLAUDE_PLUGIN_ROOT}/references/work.md` sa
 
 Try each thing the work must do the most direct way this session allows: a browser, a request, a log, the database. Whoever tries a thing tries it from start to end. What cannot be seen live says why.
 
-Before a try leaves this machine (a real mail, a record in someone else's service), ask once, as `${CLAUDE_PLUGIN_ROOT}/references/ask.md` says, naming what it will leave outside.
+Before a try leaves this machine (a real mail, a record in someone else's service), ask once, as `${CLAUDE_PLUGIN_ROOT}/references/ask.md` says, naming what it will leave outside. With the flag on that try is skipped, never run: `try.md` says it was skipped because it leaves the machine, and `detached.md` lists it as pending.
 
 Tries that share neither the browser nor the data may run at once, each by its own agent. Only you write `try.md`.
 
