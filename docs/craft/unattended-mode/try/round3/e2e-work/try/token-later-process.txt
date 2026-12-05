@@ -1,0 +1,2 @@
+$ node --input-type=module -e '<read ecd1b405-c3a1-4782-8e73-0ea9b6897d3f in a later process>'
+later process, revoked: false

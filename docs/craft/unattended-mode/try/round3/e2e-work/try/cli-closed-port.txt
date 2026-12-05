@@ -1,0 +1,12 @@
+$ REVOKE_HOOK_URL=http://127.0.0.1:58021/hook node src/cli.js revoke tok-live-closed   (nothing listens on 58021)
+[TypeError: fetch failed] {
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:58021
+      at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2017:16) {
+    errno: -61,
+    code: 'ECONNREFUSED',
+    syscall: 'connect',
+    address: '127.0.0.1',
+    port: 58021
+  }
+}
+exit=1

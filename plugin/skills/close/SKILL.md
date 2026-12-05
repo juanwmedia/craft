@@ -1,6 +1,6 @@
 ---
 name: close
-description: Reconcile the work's documents with what was built, then commit and push it.
+description: Reconcile the work's documents with what was built, then, once you confirm, commit and push it.
 argument-hint: <slug>
 disable-model-invocation: false
 ---
@@ -21,8 +21,10 @@ Then bring the documents up to date with the code:
 
 Review every document that changed as `${CLAUDE_PLUGIN_ROOT}/references/review.md` says.
 
-A lesson is what a model could not infer by itself, from an assumption that broke or a slice added while building. Write each one worth keeping in the repo's `CLAUDE.md`, or `AGENTS.md` when there is none, in the style it already has. With neither, ask whether to create one, as `${CLAUDE_PLUGIN_ROOT}/references/ask.md` says.
+A lesson is what a model could not infer by itself, from an assumption that broke or a slice added while building. Write each one worth keeping in the repo's `CLAUDE.md`, or `AGENTS.md` when there is none, in the style it already has. With neither, ask whether to create one, as `${CLAUDE_PLUGIN_ROOT}/references/ask.md` says. With the flag on, no lesson is written and no file is created, an existing `CLAUDE.md` or `AGENTS.md` included, and each is listed as pending in the ending and in `detached.md`.
 
-Before anything leaves this machine, ask once, as `${CLAUDE_PLUGIN_ROOT}/references/ask.md` says: the files to commit (the work's files, plus where a lesson went), the commit message (what changed and why), a branch named after the slug when this is the main branch or `develop` (the answer may name another), and whether to open a pull request when the branch has none. When `crafting:act-as-me` answered, its block in `detached.md` is written first and `detached.md` is among the files committed. A yes creates the branch if one was proposed, commits only those files, pushes (which updates the branch's pull request if it has one) and opens the pull request if asked.
+Before anything leaves this machine, ask once, as `${CLAUDE_PLUGIN_ROOT}/references/ask.md` says: the files to commit (the work's files, plus where a lesson went), the commit message (what changed and why), a branch named after the slug when this is the main branch or `develop` (the answer may name another), and whether to open a pull request when the branch has none. A yes creates the branch if one was proposed, commits only those files, pushes (which updates the branch's pull request if it has one) and opens the pull request if asked.
 
-End with what was committed, where it was pushed, the pull request link if there is one, the assumptions that broke, and the lessons written. Name who gave the yes: when `crafting:act-as-me` answered, the reply says it did, never that the reader approved.
+With the flag on, ask nothing: create no branch, commit nothing and push nothing. End with the files to commit, the commit message, the branch and whether to open a pull request as pending, and append them to `detached.md` as a block with its why, as `${CLAUDE_PLUGIN_ROOT}/references/ask.md` says, in plain words, never as git commands.
+
+With the flag off, end with what was committed, where it was pushed and the pull request link if there is one. With the flag on, end with the pending list above and the lessons left pending instead. Both endings also say the assumptions that broke, and the flag-off ending the lessons written.

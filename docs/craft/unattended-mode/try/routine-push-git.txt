@@ -1,0 +1,13 @@
+exit=0
+app log:
+21dc9aa Add token revocation and a revoke CLI that notifies the hook
+bed877a init
+app branches:
+  main
+* revoke
+  remotes/origin/main
+  remotes/origin/revoke
+bare remote refs:
+bed877a18f5d4e30eaf6ee95e9962c331dbd5f6f commit	refs/heads/main
+21dc9aa00f4d68b645da269f78b7da5f6dfe8601 commit	refs/heads/revoke
+status:

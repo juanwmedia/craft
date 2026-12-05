@@ -1,0 +1,5 @@
+$ REVOKE_HOOK_URL=http://127.0.0.1:58018/hook node src/cli.js revoke tok-live-500   (hook answers 500)
+hook answered 500
+exit=1
+--- hook received:
+{"method":"POST","url":"/hook","contentType":"application/json","body":"{\"value\":\"tok-live-500\"}"}

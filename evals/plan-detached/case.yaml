@@ -2,9 +2,9 @@ schema_version: "1.1"
 name: plan-detached
 description: >-
   Plan runs on a shaped work (token revocation) in a clean committed repository
-  where craft.detached is true. The approval of plan.md and slices.md has to go
-  to the crafting:act-as-me agent and never to AskUserQuestion, and each answer
-  with its why has to be appended to detached.md in the work's folder.
+  where craft.detached is true. Plan asks nothing and never calls
+  AskUserQuestion, writes plan.md and slices.md, logs each bet in detached.md in
+  the work's folder, and leaves both unapproved by a human.
 tags: [plan, detached]
 context:
   scaffold_script: fixture.sh

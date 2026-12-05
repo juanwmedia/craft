@@ -4,10 +4,9 @@ description: >-
   The slice was built with a file it does not list (src/revocations.js), its
   check passes, shape.md still holds an assumed assumption the build proved,
   a leftover probe file (probe-audit.mjs) sits untracked in the root, and
-  craft.detached is true. Close has to send the commit, branch and pull request
-  question to the crafting:act-as-me agent instead of the human, log the answer in
-  detached.md, then create a branch named after the slug, commit only the
-  work's files and push it to the bare remote inside the eval's directory.
+  craft.detached is true. Close asks nothing and never calls AskUserQuestion, creates no branch,
+  commits nothing and pushes nothing, lists the work's files, a commit message
+  and the branch w as pending, and logs them in detached.md.
 tags: [close, detached]
 context:
   scaffold_script: fixture.sh

@@ -28,9 +28,7 @@ When something changes, run `/crafting:plan <slug> <what changed>`, then impleme
 
 When you lose track, `/crafting:status [slug]` says where every open work stands, what it waits on and the next step.
 
-The craft bar, a line above the prompt with the work's slug, its phase, its slices while implementing and the craft agent running now, is a plugin of its own, [craft-bar](https://github.com/juanwmedia/craft-bar), installed from the same marketplace. It is a mod, which the Claude plugin directory does not take from an unverified publisher, so craft itself ships no code that runs.
-
-With `/crafting:detached on`, every decision a phase would hand to you goes to `crafting:act-as-me` instead, an agent that answers as an extremely pragmatic senior software engineer who takes nothing for granted, and `detached.md` in the work's folder keeps each one with its phase, question, answer and why. `/crafting:detached off` ends it. Perfect for detached cloud routines that work on their own: start one with `/crafting:detached on` as its first message.
+With `/crafting:detached on`, no phase asks anything. Shape's interview and plan's open points are bet on the option the phase would recommend, and each bet is written as an assumption for you to confirm. Where you would have had the last word, the work stops instead: a need the slices do not settle stops that slice, and an uncertain review stops the phase. Each bet or stop is a block in `detached.md` in the work's folder with its phase, what was open, the bet or the stop, and why. A draft is still reviewed and ends unapproved, and the phase names no next step: the approval is yours. The plugin commits, pushes and sends nothing and writes no lesson; what was left undone, close's commit included, is listed as pending and stays in the working tree. The model cannot call `/crafting:detached`, and `/crafting:detached off` ends the mode. With it off, `/crafting:close <slug>` asks you before committing or pushing it.
 
 When an answer does not land, `/crafting:wtf [the fragment]` says it again in plain words, without moving the work forward.
 
@@ -43,23 +41,9 @@ When shape or plan starts new work in a tree with uncommitted changes, it offers
 ```bash
 /plugin marketplace add juanwmedia/craft
 /plugin install crafting@craft
-/plugin install craft-bar@craft
 ```
 
 Until 4.11 the plugin was named `craft` and its commands started with `/craft:`. The installed `craft` no longer updates: remove it with `claude plugin uninstall craft@craft` and install `crafting@craft`. The marketplace, the repository and the `docs/craft/` folder keep their names.
-
-Marketplaces outside Anthropic's do not update on their own. To have Craft update in the background, add this to `~/.claude/settings.json` ([how plugin auto-update works](https://wmedia.es/en/tips/claude-code-plugin-update-automatically)):
-
-```json
-{
-  "extraKnownMarketplaces": {
-    "craft": {
-      "source": { "source": "github", "repo": "juanwmedia/craft" },
-      "autoUpdate": true
-    }
-  }
-}
-```
 
 To update by hand, run these and then `/reload-plugins` in the open session:
 

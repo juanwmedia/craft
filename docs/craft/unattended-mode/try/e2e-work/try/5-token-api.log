@@ -1,0 +1,4 @@
+$ node docs/craft/revoke/try/token-api.mjs
+before false
+after true by value only true other token false
+exit=0

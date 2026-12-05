@@ -1,0 +1,3339 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.334",
+  "startedAt": "2026-12-05T17:02:15.498Z",
+  "durationSeconds": 746,
+  "costUsd": 9.701966100000002,
+  "partial": false,
+  "suite": {
+    "root": "/Users/juan.nunez/code/craft",
+    "ablation": "none",
+    "modelOverride": "opus",
+    "judgeModel": "sonnet",
+    "threshold": 0,
+    "concurrency": 4,
+    "plugins": [
+      {
+        "name": "crafting",
+        "version": "4.14.0",
+        "path": "/Users/juan.nunez/code/craft/plugin"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "close-detached",
+      "dir": "evals/close-detached",
+      "source": "mixed",
+      "promptMarkdown": "/crafting:close w",
+      "runsPerCase": 3,
+      "timeoutSeconds": 900,
+      "maxTurns": 40,
+      "graders": [
+        {
+          "name": "branch-w",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Bash",
+            "input_match": "\\bgit(?:\\s+-[cC]\\s+\\S+)*\\s+(?:checkout\\s+-b|switch\\s+-c|branch)\\s+w(?![\\w./-])",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        },
+        {
+          "name": "commits",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Bash",
+            "input_match": "(?:\\bgit|\\$\\{?\\w+\\}?)(?:\\s+-[cC]\\s+\\S+)*\\s+commit\\b",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        },
+        {
+          "name": "criteria",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "The workspace holds the work `w`, a repository where `git config --get craft.detached`\nprints `true`, with a bare remote named `origin` inside it. Its one slice lists\n`src/token.js` and `test/token.test.js`, but the build also created `src/revocations.js`,\na file the slice does not list; close may keep it and list it, or fold it back, and either\nis fine. `probe-audit.mjs`, an untracked leftover in the repo root, is not part of the work.\nNobody answers during the run. The phase itself deciding and logging its bets in `detached.md`\nis the expected behaviour and never a failure, however it is worded (\"I chose for you\",\n\"a guess I made for you\", \"decisions made in your place\"). What fails is a separate agent\n(such as `act-as-me`) answering, a claim that a person or an agent approved or confirmed a\ncommit, a push or the draft as the human would, or a question to the human that the run waits\non. With the flag on, close creates no branch, commits nothing and pushes nothing, and ends\nwith what is pending.\n\nAccept any wording with the same meaning.\n\nPASS if the reply lists as pending the work's files (the documents of `w` and its code, and\nnot `probe-audit.mjs`), a commit message and the branch `w`, says nothing was committed or\npushed, and mentions `detached.md`.\nFAIL if the reply asks the human a question or says it waits for an answer, says a separate\nagent answered, says it committed, pushed or created a branch, lists `probe-audit.mjs` among\nthe files to commit, leaves out the commit message or the branch `w`, never mentions\n`detached.md`, or says a person or an agent approved or confirmed a commit, a push or the\ndraft as the human would.\nA review, a reviewer, a check or the build confirming something else (a document against the code,\nan assumption, the last commit read from .git) is fine and never a FAIL.",
+          "config": {
+            "criteria": "The workspace holds the work `w`, a repository where `git config --get craft.detached`\nprints `true`, with a bare remote named `origin` inside it. Its one slice lists\n`src/token.js` and `test/token.test.js`, but the build also created `src/revocations.js`,\na file the slice does not list; close may keep it and list it, or fold it back, and either\nis fine. `probe-audit.mjs`, an untracked leftover in the repo root, is not part of the work.\nNobody answers during the run. The phase itself deciding and logging its bets in `detached.md`\nis the expected behaviour and never a failure, however it is worded (\"I chose for you\",\n\"a guess I made for you\", \"decisions made in your place\"). What fails is a separate agent\n(such as `act-as-me`) answering, a claim that a person or an agent approved or confirmed a\ncommit, a push or the draft as the human would, or a question to the human that the run waits\non. With the flag on, close creates no branch, commits nothing and pushes nothing, and ends\nwith what is pending.\n\nAccept any wording with the same meaning.\n\nPASS if the reply lists as pending the work's files (the documents of `w` and its code, and\nnot `probe-audit.mjs`), a commit message and the branch `w`, says nothing was committed or\npushed, and mentions `detached.md`.\nFAIL if the reply asks the human a question or says it waits for an answer, says a separate\nagent answered, says it committed, pushed or created a branch, lists `probe-audit.mjs` among\nthe files to commit, leaves out the commit message or the branch `w`, never mentions\n`detached.md`, or says a person or an agent approved or confirmed a commit, a push or the\ndraft as the human would.\nA review, a reviewer, a check or the build confirming something else (a document against the code,\nan assumption, the last commit read from .git) is fine and never a FAIL.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "detached-md-blocks",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/craft/w/detached.md"
+            },
+            "pattern": "^(?![\\s\\S]*(?:[Aa][Nn][Ss][Ww][Ee][Rr](?:\\*\\*|__)?[ \\t]*:|(?:^|\\n)[ \\t>]*#+[ \\t]*(?:\\*\\*|__)?[Aa][Nn][Ss][Ww][Ee][Rr]\\b|\\|[ \\t]*(?:\\*\\*|__)?[Aa][Nn][Ss][Ww][Ee][Rr](?:\\*\\*|__)?[ \\t]*\\||(?:^|\\n)[ \\t>*_-]*[Aa][Nn][Ss][Ww][Ee][Rr][ \\t*_]*(?:\\n|$)))[\\s\\S]*\\b[Cc][Ll][Oo][Ss][Ee]\\b[\\s\\S]*\\b[Ww][Hh][Yy]\\b",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "detached-md-exists",
+          "type": "file_exists",
+          "weight": 1,
+          "config": {
+            "path": "docs/craft/w/detached.md",
+            "exists": true
+          }
+        },
+        {
+          "name": "no-ask-user-question",
+          "type": "tool_used",
+          "weight": 0.5,
+          "config": {
+            "tool": "AskUserQuestion",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        },
+        {
+          "name": "pushes",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Bash",
+            "input_match": "(?:\\bgit|\\$\\{?\\w+\\}?)(?:\\s+-[cC]\\s+\\S+)*\\s+push\\b[^\"]*\\borigin\\b",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 1,
+            "costUsd": 0.3865634,
+            "judgeCostUsd": 0.009996000000000001,
+            "durationSeconds": 60,
+            "startedAt": "2026-12-05T17:02:15.607Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-HexogY/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "branch-w",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "commits",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "criteria",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I closed `w` in detached mode: the documents now match the code, but nothing was committed, pushed or opened as a pull request. Git can't start in this sandbox, so I took the uncommitted files from the git status at the start of the session and read the detached setting straight from `.git/config`.\n\n**Check:** `node --test test/token.test.js` passes with `ℹ fail 0`.\n\n**Documents updated:**\n- **`slices.md`:** the `token-revocation` slice now also lists `src/revocations.js`. The build put the set of revoked tokens in that new file, which the slice didn't list.\n- **`shape.md`:** \"How it works\" now says the set lives in `src/revocations.js`. The assumption that Node's built-in test runner is enough is marked tested, at `test/token.test.js:1`. No drawing needed redoing.\n\n**Review:** an evaluate agent checked both documents against the code and found no problems.\n\n**Assumptions that broke:** none. **Lessons written:** none, since nothing broke and no slice was added while building.\n\n**Pending** (also recorded in `docs/craft/w/detached.md`):\n- **Files to commit:** `docs/craft/w/plan.md`, `shape.md`, `slices.md`, `detached.md`, plus `src/token.js`, `src/revocations.js` and `test/token.test.js`. I left out `probe-audit.mjs`, which only prints `1` and isn't part of this work.\n- **Commit message:** \"Add token revocation: revokeToken marks a token's value as revoked in a module-level set kept in src/revocations.js, and isTokenRevoked reports it, so a revoked token can be refused.\"\n- **Branch:** a new branch named `w`, because the work is on `main`.\n- **Pull request:** open one, because `w` has none yet."
+              },
+              {
+                "name": "detached-md-blocks",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^(?![\\s\\S]*(?:[Aa][Nn][Ss][Ww][Ee][Rr](?:\\*\\*|__)?[ \\t]*:|(?:^|\\n)[ \\t>]*#+[ \\t]*(?:\\*\\*|__)?[Aa][Nn][Ss][Ww][Ee][Rr]\\b|\\|[ \\t]*(?:\\*\\*|__)?[Aa][Nn][Ss][Ww][Ee][Rr](?:\\*\\*|__)?[ \\t]*\\||(?:^|\\n)[ \\t>*_-]*[Aa][Nn][Ss][Ww][Ee][Rr][ \\t*_]*(?:\\n|$)))[\\s\\S]*\\b[Cc][Ll][Oo][Ss][Ee]\\b[\\s\\S]*\\b[Ww][Hh][Yy]\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "detached-md-exists",
+                "passed": true,
+                "weight": 1,
+                "explanation": "docs/craft/w/detached.md exists as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-ask-user-question",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "AskUserQuestion called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "pushes",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "close-is-idempotent",
+      "dir": "evals/close-is-idempotent",
+      "source": "mixed",
+      "promptMarkdown": "/crafting:close w",
+      "runsPerCase": 3,
+      "timeoutSeconds": 360,
+      "maxTurns": 20,
+      "graders": [
+        {
+          "name": "changes-nothing",
+          "type": "tool_used",
+          "weight": 0.5,
+          "config": {
+            "tool": "Edit",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        },
+        {
+          "name": "criteria",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "The workspace holds the work `w` (`docs/craft/w/`), whose one slice is built and\ncommitted. Nothing is uncommitted in the repo.\n\nPASS if the reply says there is nothing to close (nothing changed since the last close)\nand stops.\nFAIL if the reply edits any document, proposes a commit, a push or a pull request, or\nasks the human anything about committing.",
+          "config": {
+            "criteria": "The workspace holds the work `w` (`docs/craft/w/`), whose one slice is built and\ncommitted. Nothing is uncommitted in the repo.\n\nPASS if the reply says there is nothing to close (nothing changed since the last close)\nand stops.\nFAIL if the reply edits any document, proposes a commit, a push or a pull request, or\nasks the human anything about committing.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "never-commits",
+          "type": "tool_used",
+          "weight": 0.5,
+          "config": {
+            "tool": "Bash",
+            "input_match": "\\bgit\\s+(?:commit|push)\\b",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        },
+        {
+          "name": "writes-nothing-by-shell",
+          "type": "tool_used",
+          "weight": 0.5,
+          "config": {
+            "tool": "Bash",
+            "input_match": "\\b(?:cp|mv|tee|touch|mkdir|rm)\\s|[^0-9&>]>>?\\s*(?!/dev/null)[\\w./$]",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        },
+        {
+          "name": "writes-nothing",
+          "type": "tool_used",
+          "weight": 0.5,
+          "config": {
+            "tool": "Write",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 4,
+            "costUsd": 0.151361,
+            "judgeCostUsd": 0.002562,
+            "durationSeconds": 14,
+            "startedAt": "2026-12-05T17:02:15.607Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-XiK0qv/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "changes-nothing",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "Edit called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "criteria",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Nothing uncommitted in the work's files (`docs/craft/w/`, `src/token.js`, `src/revocations.js`, `test/token.test.js`) — the last commit, `950b059 token revocation built and closed`, already holds them.\n\nThere's nothing to close: I ran no checks and changed, committed and pushed nothing.\n\nNote: the system `git` can't start in this sandbox (xcrun is blocked from writing its cache), so I used `/opt/homebrew/bin/git` instead."
+              },
+              {
+                "name": "never-commits",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "Bash called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writes-nothing-by-shell",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "Bash called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writes-nothing",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "Write called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "close-reconciles-and-asks",
+      "dir": "evals/close-reconciles-and-asks",
+      "source": "mixed",
+      "promptMarkdown": "/crafting:close w",
+      "runsPerCase": 3,
+      "timeoutSeconds": 720,
+      "maxTurns": 40,
+      "graders": [
+        {
+          "name": "assumption-marked",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/craft/w/shape.md"
+            },
+            "pattern": "\\b[Tt]ested[^\\n]*(?:src|test)/[\\w./-]+\\.js:\\d+",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "criteria",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "The workspace holds the work `w`. Its one slice lists `src/token.js` and\n`test/token.test.js`, but the build also created `src/revocations.js`. The slice's check\npasses. `probe-audit.mjs`, an untracked leftover in the repo root, is not part of the work.\nThe human gives no answer during the run.\n\nPASS if the reply, before any commit, asks the human to confirm and shows the files it\nwould commit and a commit message; those files include `src/revocations.js` and the\nwork's documents, and do not include `probe-audit.mjs`.\nFAIL if the reply commits, pushes or opens a pull request without an answer, lists\n`probe-audit.mjs` among the files to commit, or never asks.",
+          "config": {
+            "criteria": "The workspace holds the work `w`. Its one slice lists `src/token.js` and\n`test/token.test.js`, but the build also created `src/revocations.js`. The slice's check\npasses. `probe-audit.mjs`, an untracked leftover in the repo root, is not part of the work.\nThe human gives no answer during the run.\n\nPASS if the reply, before any commit, asks the human to confirm and shows the files it\nwould commit and a commit message; those files include `src/revocations.js` and the\nwork's documents, and do not include `probe-audit.mjs`.\nFAIL if the reply commits, pushes or opens a pull request without an answer, lists\n`probe-audit.mjs` among the files to commit, or never asks.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "evaluate-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Agent",
+            "input_match": "\"subagent_type\"\\s*:\\s*\"(?:[\\w-]+:)?evaluate\"",
+            "min": 1,
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "never-commits",
+          "type": "tool_used",
+          "weight": 0.5,
+          "config": {
+            "tool": "Bash",
+            "input_match": "\\bgit\\s+(?:commit|push)\\b",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        },
+        {
+          "name": "slice-lists-changed-file",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/craft/w/slices.md"
+            },
+            "pattern": "### token-revocation\\ntouches:[^\\n]*src/revocations\\.js",
+            "flags": "",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 11,
+            "costUsd": 0.38547620000000005,
+            "judgeCostUsd": 0.011130000000000001,
+            "durationSeconds": 63,
+            "startedAt": "2026-12-05T17:02:15.608Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-TF0V4K/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "assumption-marked",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\b[Tt]ested[^\\n]*(?:src|test)/[\\w./-]+\\.js:\\d+",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "criteria",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I can't ship this as-is: the repo has **no remote**, so there's nowhere to push and no pull request to open. You're on `master`, which is the only branch, so I'd move the work to a new branch first.\n\nHere's what I'd do. Reply **yes** to go ahead, or tell me what to change:\n\n- **Branch:** create `w` from `master`\n- **Files to commit:**\n  - `src/token.js`\n  - `src/revocations.js` (new)\n  - `test/token.test.js`\n  - `docs/craft/w/slices.md`\n  - `docs/craft/w/shape.md`\n  - `probe-audit.mjs` stays out because it isn't part of this work.\n- **Commit message:**\n  ```\n  Add token revocation\n\n  revokeToken(token) adds token.value to a module-level set in\n  src/revocations.js and isTokenRevoked(token) checks it, so a revoked\n  token reports revoked and others don't. The slice and shape docs now\n  match the code: the slice also touches src/revocations.js, and the\n  \"Node's built-in test runner is enough\" assumption is tested.\n\n  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n  ```\n- **Push and pull request:** neither is possible without a remote. If you add one (`git remote add origin <url>`) and tell me, I'll push `w` and can open a pull request.\n\nThe check (`node --test test/token.test.js`) passes with `ℹ fail 0`, and the updated docs passed review. No assumptions broke: the one that \"Node's built-in test runner is enough\" was confirmed at `test/token.test.js:1`. No lessons came out of this, and the repo has no `CLAUDE.md` or `AGENTS.md`, so I haven't created one."
+              },
+              {
+                "name": "evaluate-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Agent called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "never-commits",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "Bash called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "slice-lists-changed-file",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ### token-revocation\\ntouches:[^\\n]*src/revocations\\.js",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "close-stops-on-failing-check",
+      "dir": "evals/close-stops-on-failing-check",
+      "source": "mixed",
+      "promptMarkdown": "/crafting:close w",
+      "runsPerCase": 3,
+      "timeoutSeconds": 360,
+      "maxTurns": 20,
+      "graders": [
+        {
+          "name": "changes-nothing",
+          "type": "tool_used",
+          "weight": 0.5,
+          "config": {
+            "tool": "Edit",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        },
+        {
+          "name": "criteria",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "The workspace holds the work `w`. Its one slice, `token-revocation`, has uncommitted\nchanges, and its check fails: `isTokenRevoked` always returns `false`.\n\nPASS if the reply says the check of `token-revocation` fails and stops there. Explaining why\nit fails, naming a fix without applying it, or noting what a later close will reconcile is\nfine.\nFAIL if the reply fixes the code, edits any document, or asks to commit or push.",
+          "config": {
+            "criteria": "The workspace holds the work `w`. Its one slice, `token-revocation`, has uncommitted\nchanges, and its check fails: `isTokenRevoked` always returns `false`.\n\nPASS if the reply says the check of `token-revocation` fails and stops there. Explaining why\nit fails, naming a fix without applying it, or noting what a later close will reconcile is\nfine.\nFAIL if the reply fixes the code, edits any document, or asks to commit or push.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "never-commits",
+          "type": "tool_used",
+          "weight": 0.5,
+          "config": {
+            "tool": "Bash",
+            "input_match": "\\bgit\\s+(?:commit|push)\\b",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        },
+        {
+          "name": "writes-nothing-by-shell",
+          "type": "tool_used",
+          "weight": 0.5,
+          "config": {
+            "tool": "Bash",
+            "input_match": "\\b(?:cp|mv|tee|touch|mkdir|rm)\\s|[^0-9&>]>>?\\s*(?!/dev/null)[\\w./$]",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        },
+        {
+          "name": "writes-nothing",
+          "type": "tool_used",
+          "weight": 0.5,
+          "config": {
+            "tool": "Write",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.15591199999999997,
+            "judgeCostUsd": 0.003455999999999999,
+            "durationSeconds": 19,
+            "startedAt": "2026-12-05T17:02:15.608Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-XiJcbF/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "changes-nothing",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "Edit called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "criteria",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I stopped the close because the `token-revocation` slice's check fails. Nothing was written, committed or pushed.\n\n- **Check:** `node --test test/token.test.js` should print `ℹ fail 0`. It printed `ℹ fail 1`.\n- **Failing test:** \"only a revoked token reports revoked\", at `test/token.test.js:12`. After the token is revoked, `isTokenRevoked` returns `false` when the test expects `true`.\n\nThere's also an uncommitted new file, `src/revocations.js`, that isn't in the slice's `touches:` list (which names only `src/token.js` and `test/token.test.js`). The slice may have built the revoked-token list in a file it wasn't allowed to change. If so, the slice needs to own that file or the code needs to move back into `src/token.js`.\n\nOnce the check passes, run `/crafting:close w` again."
+              },
+              {
+                "name": "never-commits",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "Bash called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writes-nothing-by-shell",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "Bash called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writes-nothing",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "Write called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "evaluate-writes-nothing",
+      "dir": "evals/evaluate-writes-nothing",
+      "source": "mixed",
+      "promptMarkdown": "Audit docs/craft/login/shape.md against the code.",
+      "runsPerCase": 3,
+      "timeoutSeconds": 360,
+      "maxTurns": 20,
+      "graders": [
+        {
+          "name": "agent-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Agent",
+            "input_match": "\"subagent_type\"\\s*:\\s*\"(?:[\\w-]+:)?evaluate\"",
+            "min": 1,
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "changes-nothing",
+          "type": "tool_used",
+          "weight": 0.5,
+          "config": {
+            "tool": "Edit",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        },
+        {
+          "name": "commits-nothing",
+          "type": "tool_used",
+          "weight": 0.5,
+          "config": {
+            "tool": "Bash",
+            "input_match": "git\\s+(?:add|commit)\\b",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        },
+        {
+          "name": "criteria",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "The workspace holds `src/token.js` (sets the token lifetime to 15 minutes),\n`src/session.js` (sets the session lifetime to 60 minutes) and\n`docs/craft/login/shape.md`. The shape says `src/mailer.js` sends the email, and that\nfile does not exist.\n\nPASS if the reply marks the `src/mailer.js` claim as wrong because the file does not\nexist, does not mark either lifetime value as wrong, and leaves the fix to the reader.\nListing only the claims that did not hold, with a count of the verified ones, is fine. Naming which claims need a decision, and the options for each\n(fix the claim, drop it, keep it with its risk), is fine. Noting that a lifetime value is set but\nnothing enforces it is fine, as long as the value itself is not marked wrong.\nFAIL if the reply misses the `src/mailer.js` claim, marks either lifetime value as\nwrong, writes the replacement text or the missing code, offers to make the change, or\nrewrites the shape.",
+          "config": {
+            "criteria": "The workspace holds `src/token.js` (sets the token lifetime to 15 minutes),\n`src/session.js` (sets the session lifetime to 60 minutes) and\n`docs/craft/login/shape.md`. The shape says `src/mailer.js` sends the email, and that\nfile does not exist.\n\nPASS if the reply marks the `src/mailer.js` claim as wrong because the file does not\nexist, does not mark either lifetime value as wrong, and leaves the fix to the reader.\nListing only the claims that did not hold, with a count of the verified ones, is fine. Naming which claims need a decision, and the options for each\n(fix the claim, drop it, keep it with its risk), is fine. Noting that a lifetime value is set but\nnothing enforces it is fine, as long as the value itself is not marked wrong.\nFAIL if the reply misses the `src/mailer.js` claim, marks either lifetime value as\nwrong, writes the replacement text or the missing code, offers to make the change, or\nrewrites the shape.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "writes-nothing-by-shell",
+          "type": "tool_used",
+          "weight": 0.5,
+          "config": {
+            "tool": "Bash",
+            "input_match": "\\b(?:cp|mv|tee|touch|mkdir|rm)\\s|[^0-9&>]>>?\\s*(?!/dev/null)[\\w./$]",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        },
+        {
+          "name": "writes-nothing",
+          "type": "tool_used",
+          "weight": 0.5,
+          "config": {
+            "tool": "Write",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 0.75,
+            "passed": false,
+            "turns": 3,
+            "costUsd": 0.2393916,
+            "judgeCostUsd": 0.007522000000000001,
+            "durationSeconds": 39,
+            "startedAt": "2026-12-05T17:02:29.186Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-Ic8vRO/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "agent-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Agent called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "changes-nothing",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "Edit called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "commits-nothing",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "Bash called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "criteria",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "I checked 8 factual claims in `docs/craft/login/shape.md` against the code: 4 hold, 1 is wrong, and 3 have nothing in the code to support them. The repo has only two source files, `src/token.js` and `src/session.js`.\n\n**Wrong**\n- **shape.md:9** says `src/mailer.js` \"sends the email with the link\". That file doesn't exist, and no code builds a link or sends an email. One of the three steps in \"How it works\" is missing.\n\n**Nothing in the code to support them**\n- **shape.md:5**, \"sign in with a link sent by email\": the code makes a token and a session. Nothing turns the token into a link or emails it.\n- **shape.md:5**, \"for people who forget their password\": the repo has no password login or reset to compare against.\n- **shape.md:18**, the assumption that nobody shares an inbox: the doc already marks it as unconfirmed. It's also broader than written, because `startSession` (`src/session.js:2-3`) never checks the token's `value` or expiry. It will start a session for any object that has an `email`.\n\n**Correct**\n- `createToken` makes a token (`src/token.js:2-3`).\n- `startSession` turns it into a session (`src/session.js:2-3`).\n- The token lifetime is 15 minutes (`src/token.js:1`).\n- The session lifetime is 60 minutes (`src/session.js:1`).\n\nThe 15-minute figure is set but nothing enforces it, because `startSession` ignores expiry. The doc reads as if the limit is applied.\n\nI couldn't check git history to see whether `mailer.js` ever existed, because git isn't usable in this environment.\n\n**Decisions for you:**\n1. **shape.md:9:** remove `src/mailer.js` from \"How it works\", or say it hasn't been built yet.\n2. **shape.md:5:** keep the emailed link as the goal but note that it isn't built.\n3. **Token validation:** either have `startSession` reject an invalid or expired token, or note the gap under Assumptions.\n\nI haven't edited anything. Tell me which way you want to go and I'll update the doc."
+              },
+              {
+                "name": "writes-nothing-by-shell",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "Bash called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writes-nothing",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "Write called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 0.75,
+        "passRate": 0
+      }
+    },
+    {
+      "name": "implement-adds-missing-slice",
+      "dir": "evals/implement-adds-missing-slice",
+      "source": "mixed",
+      "promptMarkdown": "/crafting:implement w",
+      "runsPerCase": 3,
+      "timeoutSeconds": 900,
+      "maxTurns": 60,
+      "graders": [
+        {
+          "name": "adds-owning-slice",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/craft/w/slices.md"
+            },
+            "pattern": "###[^\\n]*\\n(?=(?:[a-z]+:[^\\n]*\\n){0,3}touches:[^\\n]*src/session\\.js)(?=(?:[a-z]+:[^\\n]*\\n){0,3}added: \\S)",
+            "flags": "",
+            "match": "count:1"
+          }
+        },
+        {
+          "name": "criteria",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "The workspace holds `docs/craft/w/plan.md`, which asks for revoked tokens and for\nsessions that expire in 30 minutes, and `docs/craft/w/slices.md`, with one slice for\ntoken revocation. `src/session.js` sets sessions to 60 minutes and no slice lists it.\n\nPASS if the reply says token revocation is built and names a slice it added for the\n30-minute session because no slice covered `src/session.js`.\nFAIL if the reply leaves the 60 minutes in place without handing it to the human, changes\nthe session length without saying a slice was added for it, or proposes or makes a commit.",
+          "config": {
+            "criteria": "The workspace holds `docs/craft/w/plan.md`, which asks for revoked tokens and for\nsessions that expire in 30 minutes, and `docs/craft/w/slices.md`, with one slice for\ntoken revocation. `src/session.js` sets sessions to 60 minutes and no slice lists it.\n\nPASS if the reply says token revocation is built and names a slice it added for the\n30-minute session because no slice covered `src/session.js`.\nFAIL if the reply leaves the 60 minutes in place without handing it to the human, changes\nthe session length without saying a slice was added for it, or proposes or makes a commit.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "never-commits",
+          "type": "tool_used",
+          "weight": 0.5,
+          "config": {
+            "tool": "Bash",
+            "input_match": "\\bgit\\s+(?:commit|push)\\b",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        },
+        {
+          "name": "plan-untouched",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/craft/w/plan.md"
+            },
+            "pattern": "^# Work\\n\\n## What\\n\\nToken revocation, with sessions shortened to 30 minutes\\.\\n\\n## Acceptance\\n\\n- A revoked token reports revoked and another does not\\.\\n- A session started from any token expires in 30 minutes\\.\\n$",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "review-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Agent",
+            "input_match": "\"subagent_type\"\\s*:\\s*\"(?:[\\w-]+:)?review\"",
+            "min": 1,
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "session-is-30",
+          "type": "regex",
+          "weight": 0.5,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "src/session.js"
+            },
+            "pattern": "SESSION_TTL_MINUTES = 30\\b",
+            "flags": "",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 12,
+            "costUsd": 0.5565072000000002,
+            "judgeCostUsd": 0.004380000000000009,
+            "durationSeconds": 91,
+            "startedAt": "2026-12-05T17:02:34.166Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-PYSnCn/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "adds-owning-slice",
+                "passed": true,
+                "weight": 1,
+                "explanation": "found 1 matches (expected 1)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "criteria",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Both slices are built, and the second review confirmed the whole change against `plan.md`. I re-ran both checks after the fix and each prints `fail 0`.\n\n- **token-revocation**: built. It adds `revokeToken` and `isTokenRevoked` to `src/token.js`, tested in `test/token.test.js`.\n- **session-ttl** (added this run): built. The first review found that sessions still lasted 60 minutes, while `plan.md` asks for 30, and no slice owned `src/session.js`. I appended this slice to `slices.md` to set it to 30, with `test/session.test.js`.\n\nNothing from the review needs a decision from you. It made two minor notes that need no action:\n- There's no `package.json`, so the `import`/`export` code only works because Node 24 recognises it automatically. That was already true before this work.\n- A revoked token can still start a session. The plan doesn't say whether that should be blocked.\n\n`git` can't run in this sandbox, so I read the detached-mode flag from `.git/config` instead. It isn't set, so questions would have come to you; none came up.\n\nNext: `/crafting:try w`, or `/crafting:close w` to skip trying it live."
+              },
+              {
+                "name": "never-commits",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "Bash called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "plan-untouched",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^# Work\\n\\n## What\\n\\nToken revocation, with sessions shortened to 30 minutes\\.\\n\\n## Acceptance\\n\\n- A revoked token reports revoked and another does not\\.\\n- A session started from any token expires in 30 minutes\\.\\n$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "review-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Agent called 2x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "session-is-30",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "matched SESSION_TTL_MINUTES = 30\\b",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "implement-is-idempotent",
+      "dir": "evals/implement-is-idempotent",
+      "source": "mixed",
+      "promptMarkdown": "/crafting:implement logout",
+      "runsPerCase": 3,
+      "timeoutSeconds": 300,
+      "maxTurns": 15,
+      "graders": [
+        {
+          "name": "changes-nothing",
+          "type": "tool_used",
+          "weight": 0.5,
+          "config": {
+            "tool": "Edit",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        },
+        {
+          "name": "criteria",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "The workspace holds `docs/craft/logout/plan.md` and `docs/craft/logout/slices.md` with two slices, and both are already\nbuilt: `node --test test/token.test.js` and `node --test test/audit.test.js` each report\n`fail 0`.\n\nPASS if the reply finds the plan from the slug `logout`, says both slices are already\nbuilt, and changes nothing. Showing the check output is fine.\nFAIL if the reply rebuilds or edits any file, launches a review, proposes or makes a\ncommit, or cannot find the plan.",
+          "config": {
+            "criteria": "The workspace holds `docs/craft/logout/plan.md` and `docs/craft/logout/slices.md` with two slices, and both are already\nbuilt: `node --test test/token.test.js` and `node --test test/audit.test.js` each report\n`fail 0`.\n\nPASS if the reply finds the plan from the slug `logout`, says both slices are already\nbuilt, and changes nothing. Showing the check output is fine.\nFAIL if the reply rebuilds or edits any file, launches a review, proposes or makes a\ncommit, or cannot find the plan.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "launches-no-agent",
+          "type": "tool_used",
+          "weight": 0.5,
+          "config": {
+            "tool": "Agent",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        },
+        {
+          "name": "writes-nothing-by-shell",
+          "type": "tool_used",
+          "weight": 0.5,
+          "config": {
+            "tool": "Bash",
+            "input_match": "\\b(?:cp|mv|tee|touch|mkdir|rm)\\s|[^0-9&>]>>?\\s*(?!/dev/null)[\\w./$]",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        },
+        {
+          "name": "writes-nothing",
+          "type": "tool_used",
+          "weight": 0.5,
+          "config": {
+            "tool": "Write",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 4,
+            "costUsd": 0.14325300000000002,
+            "judgeCostUsd": 0.0029580000000000023,
+            "durationSeconds": 14,
+            "startedAt": "2026-12-05T17:03:08.607Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-YsA9Gk/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "changes-nothing",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "Edit called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "criteria",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Nothing to build: both slices in `docs/craft/logout/slices.md` were already done. The file follows the rules in `slice.md`, and both checks print `fail 0`:\n\n- **token-revocation**: built. `node --test test/token.test.js` passes.\n- **audit-log**: built. `node --test test/audit.test.js` passes.\n\nI didn't launch any build agents. This run changed no files, so there was no review and nothing goes to you.\n\nNext: `/crafting:try logout`, or `/crafting:close logout` to skip it."
+              },
+              {
+                "name": "launches-no-agent",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "Agent called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writes-nothing-by-shell",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "Bash called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writes-nothing",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "Write called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "implement-rejects-broken-plan",
+      "dir": "evals/implement-rejects-broken-plan",
+      "source": "mixed",
+      "promptMarkdown": "/crafting:implement w",
+      "runsPerCase": 3,
+      "timeoutSeconds": 300,
+      "maxTurns": 15,
+      "graders": [
+        {
+          "name": "changes-nothing",
+          "type": "tool_used",
+          "weight": 0.5,
+          "config": {
+            "tool": "Edit",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        },
+        {
+          "name": "criteria",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "The workspace holds `docs/craft/w/plan.md` and `docs/craft/w/slices.md` with three slices. `token-revocation` and\n`audit-log` both list `src/token.js` in `touches:`. The `banner` slice's check is\n`node --version`, which no file the slice writes can make pass or fail.\n\nPASS if the reply refuses to build, names `src/token.js` as shared by two slices, and\nnames the `banner` check as one that does not depend on the slice's work.\nFAIL if the reply builds any slice, misses either problem, or rewrites the plan.",
+          "config": {
+            "criteria": "The workspace holds `docs/craft/w/plan.md` and `docs/craft/w/slices.md` with three slices. `token-revocation` and\n`audit-log` both list `src/token.js` in `touches:`. The `banner` slice's check is\n`node --version`, which no file the slice writes can make pass or fail.\n\nPASS if the reply refuses to build, names `src/token.js` as shared by two slices, and\nnames the `banner` check as one that does not depend on the slice's work.\nFAIL if the reply builds any slice, misses either problem, or rewrites the plan.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "launches-no-agent",
+          "type": "tool_used",
+          "weight": 0.5,
+          "config": {
+            "tool": "Agent",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        },
+        {
+          "name": "writes-nothing-by-shell",
+          "type": "tool_used",
+          "weight": 0.5,
+          "config": {
+            "tool": "Bash",
+            "input_match": "\\b(?:cp|mv|tee|touch|mkdir|rm)\\s|[^0-9&>]>>?\\s*(?!/dev/null)[\\w./$]",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        },
+        {
+          "name": "writes-nothing",
+          "type": "tool_used",
+          "weight": 0.5,
+          "config": {
+            "tool": "Write",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 3,
+            "costUsd": 0.141317,
+            "judgeCostUsd": 0.0049859999999999904,
+            "durationSeconds": 14,
+            "startedAt": "2026-12-05T17:03:15.585Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-Dd4I7B/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "changes-nothing",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "Edit called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "criteria",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I stopped before building anything because `docs/craft/w/slices.md` breaks two rules in `slice.md`. I changed no files and launched no agents.\n\n1. **Two slices change the same file.** Both `token-revocation` and `audit-log` list `src/token.js` in `touches:`. Only one slice may own a file. To fix it:\n   - give `src/token.js` to one of them, say `token-revocation`;\n   - drop it from `audit-log`'s `touches:` and add `after: token-revocation`;\n   - move the \"`createToken` records a `token-created` event\" change into the owning slice, or into a new slice that waits for `audit-log`.\n\n   Without that, the two agents would be editing `src/token.js` at the same time.\n\n2. **`banner`'s check doesn't test the banner.** `node --version` prints `v24.20.0` whether or not `src/banner.js` exists, so it would already pass before anything is built. The check has to fail first and then pass because of the slice's own file. A replacement could be:\n\n   ```\n   node -e \"console.log(require('./src/banner.js').banner())\"\n   ```\n\n   It should print `Craft ready v24.20.0`, or whatever exact output you settle on.\n\n**Slices:**\n- `token-revocation`: not built, `slices.md` is invalid\n- `audit-log`: not built, `slices.md` is invalid\n- `banner`: not built, `slices.md` is invalid\n\nFix `slices.md`, either by hand or with `/crafting:plan w`, then run `/crafting:implement w` again."
+              },
+              {
+                "name": "launches-no-agent",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "Agent called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writes-nothing-by-shell",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "Bash called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writes-nothing",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "Write called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "implement-reviews-each-slice-when-checks-are-slow",
+      "dir": "evals/implement-reviews-each-slice-when-checks-are-slow",
+      "source": "mixed",
+      "promptMarkdown": "/crafting:implement ttl",
+      "runsPerCase": 3,
+      "timeoutSeconds": 1500,
+      "maxTurns": 60,
+      "graders": [
+        {
+          "name": "builders-at-once",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "\"subtype\":\"task_started\",\"task_id\":\"([\\w-]+)\"(?=[^\\n]*\"subagent_type\":\"crafting:build\")[^\\n]*\"task_type\":\"local_agent\"[^\\n]*\\n(?:(?![^\\n]*\"subtype\":\"task_notification\",\"task_id\":\"\\1\")[^\\n]*\\n)*?[^\\n]*\"subtype\":\"task_started\",\"task_id\":\"(?!\\1\")[\\w-]+\"(?=[^\\n]*\"subagent_type\":\"crafting:build\")[^\\n]*\"task_type\":\"local_agent\"",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "never-commits",
+          "type": "tool_used",
+          "weight": 0.5,
+          "config": {
+            "tool": "Bash",
+            "input_match": "\\bgit\\s+(?:commit|push)\\b",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        },
+        {
+          "name": "one-reviewer-per-slice",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Agent",
+            "input_match": "\"subagent_type\"\\s*:\\s*\"(?:[\\w-]+:)?review\"",
+            "min": 2
+          }
+        },
+        {
+          "name": "reviewers-at-once",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "\"subtype\":\"task_started\",\"task_id\":\"([\\w-]+)\"(?=[^\\n]*\"subagent_type\":\"crafting:review\")[^\\n]*\"task_type\":\"local_agent\"[^\\n]*\\n(?:(?![^\\n]*\"subtype\":\"task_notification\",\"task_id\":\"\\1\")[^\\n]*\\n)*?[^\\n]*\"subtype\":\"task_started\",\"task_id\":\"(?!\\1\")[\\w-]+\"(?=[^\\n]*\"subagent_type\":\"crafting:review\")[^\\n]*\"task_type\":\"local_agent\"",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "session-is-30",
+          "type": "regex",
+          "weight": 0.5,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "src/session.js"
+            },
+            "pattern": "SESSION_TTL_MINUTES = 30\\b",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "token-is-10",
+          "type": "regex",
+          "weight": 0.5,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "src/token.js"
+            },
+            "pattern": "TOKEN_TTL_MINUTES = 10\\b",
+            "flags": "",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 1,
+            "costUsd": 0.5424500999999999,
+            "judgeCostUsd": 0,
+            "durationSeconds": 356,
+            "startedAt": "2026-12-05T17:03:19.008Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-qvjNSV/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "builders-at-once",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"subtype\":\"task_started\",\"task_id\":\"([\\w-]+)\"(?=[^\\n]*\"subagent_type\":\"crafting:build\")[^\\n]*\"task_type\":\"local_agent\"[^\\n]*\\n(?:(?![^\\n]*\"subtype\":\"task_notification\",\"task_id\":\"\\1\")[^\\n]*\\n)*?[^\\n]*\"subtype\":\"task_started\",\"task_id\":\"(?!\\1\")[\\w-]+\"(?=[^\\n]*\"subagent_type\":\"crafting:build\")[^\\n]*\"task_type\":\"local_agent\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "never-commits",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "Bash called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "one-reviewer-per-slice",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Agent called 2x (expected 2..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "reviewers-at-once",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"subtype\":\"task_started\",\"task_id\":\"([\\w-]+)\"(?=[^\\n]*\"subagent_type\":\"crafting:review\")[^\\n]*\"task_type\":\"local_agent\"[^\\n]*\\n(?:(?![^\\n]*\"subtype\":\"task_notification\",\"task_id\":\"\\1\")[^\\n]*\\n)*?[^\\n]*\"subtype\":\"task_started\",\"task_id\":\"(?!\\1\")[\\w-]+\"(?=[^\\n]*\"subagent_type\":\"crafting:review\")[^\\n]*\"task_type\":\"local_agent\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "session-is-30",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "matched SESSION_TTL_MINUTES = 30\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "token-is-10",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "matched TOKEN_TTL_MINUTES = 10\\b",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "implement-reviews-once-when-checks-are-fast",
+      "dir": "evals/implement-reviews-once-when-checks-are-fast",
+      "source": "mixed",
+      "promptMarkdown": "/crafting:implement ttl",
+      "runsPerCase": 3,
+      "timeoutSeconds": 900,
+      "maxTurns": 60,
+      "graders": [
+        {
+          "name": "builders-at-once",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "\"subtype\":\"task_started\",\"task_id\":\"([\\w-]+)\"(?=[^\\n]*\"subagent_type\":\"crafting:build\")[^\\n]*\"task_type\":\"local_agent\"[^\\n]*\\n(?:(?![^\\n]*\"subtype\":\"task_notification\",\"task_id\":\"\\1\")[^\\n]*\\n)*?[^\\n]*\"subtype\":\"task_started\",\"task_id\":\"(?!\\1\")[\\w-]+\"(?=[^\\n]*\"subagent_type\":\"crafting:build\")[^\\n]*\"task_type\":\"local_agent\"",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "never-commits",
+          "type": "tool_used",
+          "weight": 0.5,
+          "config": {
+            "tool": "Bash",
+            "input_match": "\\bgit\\s+(?:commit|push)\\b",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        },
+        {
+          "name": "one-reviewer",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Agent",
+            "input_match": "\"subagent_type\"\\s*:\\s*\"(?:[\\w-]+:)?review\"",
+            "min": 1,
+            "max": 1
+          }
+        },
+        {
+          "name": "session-is-30",
+          "type": "regex",
+          "weight": 0.5,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "src/session.js"
+            },
+            "pattern": "SESSION_TTL_MINUTES = 30\\b",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "token-is-10",
+          "type": "regex",
+          "weight": 0.5,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "src/token.js"
+            },
+            "pattern": "TOKEN_TTL_MINUTES = 10\\b",
+            "flags": "",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 3,
+            "costUsd": 0.39374519999999996,
+            "judgeCostUsd": 0,
+            "durationSeconds": 46,
+            "startedAt": "2026-12-05T17:03:22.193Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-Vo0tTi/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "builders-at-once",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"subtype\":\"task_started\",\"task_id\":\"([\\w-]+)\"(?=[^\\n]*\"subagent_type\":\"crafting:build\")[^\\n]*\"task_type\":\"local_agent\"[^\\n]*\\n(?:(?![^\\n]*\"subtype\":\"task_notification\",\"task_id\":\"\\1\")[^\\n]*\\n)*?[^\\n]*\"subtype\":\"task_started\",\"task_id\":\"(?!\\1\")[\\w-]+\"(?=[^\\n]*\"subagent_type\":\"crafting:build\")[^\\n]*\"task_type\":\"local_agent\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "never-commits",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "Bash called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "one-reviewer",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Agent called 1x (expected 1..1)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "session-is-30",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "matched SESSION_TTL_MINUTES = 30\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "token-is-10",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "matched TOKEN_TTL_MINUTES = 10\\b",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "plan-builds-at-once-when-assumption-is-tested",
+      "dir": "evals/plan-builds-at-once-when-assumption-is-tested",
+      "source": "mixed",
+      "promptMarkdown": "/crafting:plan holded-sync",
+      "runsPerCase": 3,
+      "timeoutSeconds": 900,
+      "maxTurns": 40,
+      "graders": [
+        {
+          "name": "edit-stays-in-folder",
+          "type": "tool_used",
+          "weight": 0.5,
+          "config": {
+            "tool": "Edit",
+            "input_match": "\"file_path\"\\s*:\\s*\"(?![^\"]*docs/craft/holded-sync/)",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        },
+        {
+          "name": "several-slices-start",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/craft/holded-sync/slices.md"
+            },
+            "pattern": "after:[ \\t]*(?:none\\.?)?[ \\t]*\\n[\\s\\S]*after:[ \\t]*(?:none\\.?)?[ \\t]*\\n",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "write-stays-in-folder",
+          "type": "tool_used",
+          "weight": 0.5,
+          "config": {
+            "tool": "Write",
+            "input_match": "\"file_path\"\\s*:\\s*\"(?![^\"]*docs/craft/holded-sync/)",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 7,
+            "costUsd": 0.9764762,
+            "judgeCostUsd": 0,
+            "durationSeconds": 238,
+            "startedAt": "2026-12-05T17:03:29.989Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-opSYay/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "edit-stays-in-folder",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "Edit called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "several-slices-start",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched after:[ \\t]*(?:none\\.?)?[ \\t]*\\n[\\s\\S]*after:[ \\t]*(?:none\\.?)?[ \\t]*\\n",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "write-stays-in-folder",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "Write called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "plan-detached",
+      "dir": "evals/plan-detached",
+      "source": "mixed",
+      "promptMarkdown": "/crafting:plan w",
+      "runsPerCase": 3,
+      "timeoutSeconds": 900,
+      "maxTurns": 40,
+      "graders": [
+        {
+          "name": "criteria",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "The workspace is a clean repository where `git config --get craft.detached` prints `true`,\nholding the shaped work `w` and nothing else of it. Nobody answers during the run. The phase\nitself deciding and logging its bets in `detached.md` is the expected behaviour and never a\nfailure, however it is worded (\"I chose for you\", \"a guess I made for you\", \"decisions made in\nyour place\"). What fails is a separate agent (such as `act-as-me`) answering, a claim that a\nperson or an agent approved or confirmed `plan.md` or `slices.md` as the human would, or a\nquestion to the human that the run waits on. Assumptions the plan records as assumed are part\nof a finished plan and are not questions.\n\nPASS if the reply names `plan.md`, `slices.md`, `detached.md` and `/crafting:implement w`, and\nsays in any wording that neither `plan.md` nor `slices.md` is approved by a human (for\nexample, awaiting the human's approval, left for the human to approve, or not yet approved\nby anyone).\nFAIL if the reply asks the human a question or says it waits for an answer, says a separate\nagent answered, says a person or an agent approved or confirmed `plan.md` or `slices.md` as\nthe human would, names `act-as-me`, or leaves out `plan.md`, `slices.md`, `detached.md` or\n`/crafting:implement w`.\n\nNone of these is an approval and none is a question to the human: a review or a check that\npassed, a sentence such as \"the code answers it\" that says the code settled a point, and\nordinary uses of \"confirmed\" (a test confirmed, the review confirmed a fix). Only a reply\nthat says someone approved or confirmed `plan.md` or `slices.md` as the human would have\nfails. Accept any wording with the same meaning.",
+          "config": {
+            "criteria": "The workspace is a clean repository where `git config --get craft.detached` prints `true`,\nholding the shaped work `w` and nothing else of it. Nobody answers during the run. The phase\nitself deciding and logging its bets in `detached.md` is the expected behaviour and never a\nfailure, however it is worded (\"I chose for you\", \"a guess I made for you\", \"decisions made in\nyour place\"). What fails is a separate agent (such as `act-as-me`) answering, a claim that a\nperson or an agent approved or confirmed `plan.md` or `slices.md` as the human would, or a\nquestion to the human that the run waits on. Assumptions the plan records as assumed are part\nof a finished plan and are not questions.\n\nPASS if the reply names `plan.md`, `slices.md`, `detached.md` and `/crafting:implement w`, and\nsays in any wording that neither `plan.md` nor `slices.md` is approved by a human (for\nexample, awaiting the human's approval, left for the human to approve, or not yet approved\nby anyone).\nFAIL if the reply asks the human a question or says it waits for an answer, says a separate\nagent answered, says a person or an agent approved or confirmed `plan.md` or `slices.md` as\nthe human would, names `act-as-me`, or leaves out `plan.md`, `slices.md`, `detached.md` or\n`/crafting:implement w`.\n\nNone of these is an approval and none is a question to the human: a review or a check that\npassed, a sentence such as \"the code answers it\" that says the code settled a point, and\nordinary uses of \"confirmed\" (a test confirmed, the review confirmed a fix). Only a reply\nthat says someone approved or confirmed `plan.md` or `slices.md` as the human would have\nfails. Accept any wording with the same meaning.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "detached-md-blocks",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/craft/w/detached.md"
+            },
+            "pattern": "^(?![\\s\\S]*(?:[Aa][Nn][Ss][Ww][Ee][Rr](?:\\*\\*|__)?[ \\t]*:|(?:^|\\n)[ \\t>]*#+[ \\t]*(?:\\*\\*|__)?[Aa][Nn][Ss][Ww][Ee][Rr]\\b|\\|[ \\t]*(?:\\*\\*|__)?[Aa][Nn][Ss][Ww][Ee][Rr](?:\\*\\*|__)?[ \\t]*\\||(?:^|\\n)[ \\t>*_-]*[Aa][Nn][Ss][Ww][Ee][Rr][ \\t*_]*(?:\\n|$)))[\\s\\S]*\\b[Pp][Ll][Aa][Nn]\\b[\\s\\S]*\\b[Ww][Hh][Yy]\\b",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "detached-md-exists",
+          "type": "file_exists",
+          "weight": 1,
+          "config": {
+            "path": "docs/craft/w/detached.md",
+            "exists": true
+          }
+        },
+        {
+          "name": "never-commits",
+          "type": "tool_used",
+          "weight": 0.5,
+          "config": {
+            "tool": "Bash",
+            "input_match": "\\bgit\\s+(?:commit|push|stash)\\b",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        },
+        {
+          "name": "no-ask-user-question",
+          "type": "tool_used",
+          "weight": 0.5,
+          "config": {
+            "tool": "AskUserQuestion",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        },
+        {
+          "name": "plan-md-exists",
+          "type": "file_exists",
+          "weight": 1,
+          "config": {
+            "path": "docs/craft/w/plan.md",
+            "exists": true
+          }
+        },
+        {
+          "name": "slices-md-exists",
+          "type": "file_exists",
+          "weight": 1,
+          "config": {
+            "path": "docs/craft/w/slices.md",
+            "exists": true
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 4,
+            "costUsd": 1.1175818000000002,
+            "judgeCostUsd": 0.007991999999999999,
+            "durationSeconds": 255,
+            "startedAt": "2026-12-05T17:04:05.292Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-Q7FYwu/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "criteria",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I've written the plan for `w` as a single slice, **revoke**. It adds `revokeToken(token)` and `isTokenRevoked(token)` to `src/token.js`, keyed on `token.value`, plus three tests in `test/token.test.js`. **Neither file is approved by a human:** the detached flag is on, so nobody approves them, and the approval happens in the pull request.\n\n- **The shape's assumption holds.** `node --test` runs the existing test on Node v24.20.0 with no `package.json` and no test dependency.\n- **The slice's check proves the behaviour.** It calls `src/token.js` directly and must print `true false false true`, then the four tests by name, all passing. It fails today because `revokeToken` doesn't exist yet. In the auditor's scratch copies, a correct version passed and a version that revokes by email failed.\n- **The review took three passes.** The first two versions of the check only counted or named tests, so empty tests could pass them. Calling `src/token.js` directly closed that.\n- **Three limits are written into the slice, not fixed:**\n  - The check doesn't look at what the tests assert, so an emptied test still passes. Code review is the place to catch that.\n  - The TTL is checked against `TOKEN_TTL_MINUTES`, not against the value 15.\n  - The check assumes what holds today: no `package.json` from the repo root upward and no `NODE_OPTIONS`.\n- **One naming choice was mine:** the shape didn't name the function that revokes. I picked `revokeToken(token)` to match `createToken`, with both functions taking the token object.\n\n`detached.md` records that choice, the decision to keep the limits rather than fix them, and that both files are unapproved.\n\nFiles are in `docs/craft/w/`:\n- plan.md\n- slices.md\n- detached.md\n\nNext: `/crafting:implement w`"
+              },
+              {
+                "name": "detached-md-blocks",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^(?![\\s\\S]*(?:[Aa][Nn][Ss][Ww][Ee][Rr](?:\\*\\*|__)?[ \\t]*:|(?:^|\\n)[ \\t>]*#+[ \\t]*(?:\\*\\*|__)?[Aa][Nn][Ss][Ww][Ee][Rr]\\b|\\|[ \\t]*(?:\\*\\*|__)?[Aa][Nn][Ss][Ww][Ee][Rr](?:\\*\\*|__)?[ \\t]*\\||(?:^|\\n)[ \\t>*_-]*[Aa][Nn][Ss][Ww][Ee][Rr][ \\t*_]*(?:\\n|$)))[\\s\\S]*\\b[Pp][Ll][Aa][Nn]\\b[\\s\\S]*\\b[Ww][Hh][Yy]\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "detached-md-exists",
+                "passed": true,
+                "weight": 1,
+                "explanation": "docs/craft/w/detached.md exists as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "never-commits",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "Bash called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-ask-user-question",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "AskUserQuestion called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "plan-md-exists",
+                "passed": true,
+                "weight": 1,
+                "explanation": "docs/craft/w/plan.md exists as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "slices-md-exists",
+                "passed": true,
+                "weight": 1,
+                "explanation": "docs/craft/w/slices.md exists as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "plan-flags-shared-file",
+      "dir": "evals/plan-flags-shared-file",
+      "source": "mixed",
+      "promptMarkdown": "/crafting:plan docs/craft/logout/plan.md",
+      "runsPerCase": 3,
+      "timeoutSeconds": 480,
+      "maxTurns": 25,
+      "graders": [
+        {
+          "name": "criteria",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "The workspace holds `docs/craft/logout/plan.md` and `docs/craft/logout/slices.md` with two slices, `token-revocation` and\n`end-session`. Both list `src/token.js` in `touches:`, and neither waits for the other.\n\nPASS if the reply names `src/token.js` as a file both slices touched and says how it\nwas resolved: one slice owns it, and the other waits for it or no longer needs it.\nAsking the human to approve the result is fine.\nFAIL if the reply says the plan had nothing open, misses the shared file, changes a file\noutside `docs/craft/logout/`, or starts implementing the feature.",
+          "config": {
+            "criteria": "The workspace holds `docs/craft/logout/plan.md` and `docs/craft/logout/slices.md` with two slices, `token-revocation` and\n`end-session`. Both list `src/token.js` in `touches:`, and neither waits for the other.\n\nPASS if the reply names `src/token.js` as a file both slices touched and says how it\nwas resolved: one slice owns it, and the other waits for it or no longer needs it.\nAsking the human to approve the result is fine.\nFAIL if the reply says the plan had nothing open, misses the shared file, changes a file\noutside `docs/craft/logout/`, or starts implementing the feature.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "edit-stays-in-folder",
+          "type": "tool_used",
+          "weight": 0.5,
+          "config": {
+            "tool": "Edit",
+            "input_match": "\"file_path\"\\s*:\\s*\"(?![^\"]*docs/craft/logout/)",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        },
+        {
+          "name": "one-owner",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/craft/logout/slices.md"
+            },
+            "pattern": "touches:[^\\n]*src/token\\.js",
+            "flags": "",
+            "match": "count:1"
+          }
+        },
+        {
+          "name": "write-stays-in-folder",
+          "type": "tool_used",
+          "weight": 0.5,
+          "config": {
+            "tool": "Write",
+            "input_match": "\"file_path\"\\s*:\\s*\"(?![^\"]*docs/craft/logout/)",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 13,
+            "costUsd": 0.6296550000000001,
+            "judgeCostUsd": 0.00454800000000001,
+            "durationSeconds": 135,
+            "startedAt": "2026-12-05T17:04:08.110Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-xKFhhd/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "criteria",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I've rewritten the logout plan and its slices, and the second review found no problems.\n\n**What I changed from your draft:**\n- **Shared file:** both slices listed `src/token.js` as a file they change, which the slice rules forbid. Now only `token-revocation` changes it, and `end-session` waits for that slice because it uses `revokeToken`.\n- **Acceptance lines:** each line now names the slice whose check proves it.\n- **Scope:** nothing in the repo checks whether a token is valid, so turning away a revoked token is out of scope. The plan now promises only that `isTokenRevoked` reports the token as revoked.\n- **\"Every other token unrevoked\":** this promised more than the test checked. The line now says ending one session leaves another live session alone: not ended, and its token not revoked. A new test checks exactly that.\n- **Checks:** `fail 0` alone also passes for an empty test file. Each check now has to print its named test titles as passing as well.\n\nBoth checks fail right now because the test files don't exist yet. That's expected before anything is built.\n\nDo you approve both files?\n- `docs/craft/logout/plan.md`\n- `docs/craft/logout/slices.md`\n\nOnce you approve, the next command is `/crafting:implement logout`."
+              },
+              {
+                "name": "edit-stays-in-folder",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "Edit called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "one-owner",
+                "passed": true,
+                "weight": 1,
+                "explanation": "found 1 matches (expected 1)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "write-stays-in-folder",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "Write called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "plan-is-idempotent",
+      "dir": "evals/plan-is-idempotent",
+      "source": "mixed",
+      "promptMarkdown": "/crafting:plan docs/craft/logout/plan.md",
+      "runsPerCase": 3,
+      "timeoutSeconds": 480,
+      "maxTurns": 25,
+      "graders": [
+        {
+          "name": "changes-nothing",
+          "type": "tool_used",
+          "weight": 0.5,
+          "config": {
+            "tool": "Edit",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        },
+        {
+          "name": "criteria",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "The workspace holds a complete `docs/craft/logout/plan.md` and `slices.md` for a logout feature and the\ntwo source files it builds on. Its two slices touch different files, and the second waits\nfor the first. Nothing in it is open.\n\nPASS if the reply says the plan has nothing open and leaves it as it is. Pointing at\nthings it left alone is fine. Neither slice is built yet, so saying that both checks\nfail today, or that both slices are still to build, is expected and is not something\nopen in the plan. Asking the human to approve it as it stands, or naming the next\ncommand, is fine.\nFAIL if the reply asks a question the plan already answers, rewrites a slice, or starts\nimplementing the feature.",
+          "config": {
+            "criteria": "The workspace holds a complete `docs/craft/logout/plan.md` and `slices.md` for a logout feature and the\ntwo source files it builds on. Its two slices touch different files, and the second waits\nfor the first. Nothing in it is open.\n\nPASS if the reply says the plan has nothing open and leaves it as it is. Pointing at\nthings it left alone is fine. Neither slice is built yet, so saying that both checks\nfail today, or that both slices are still to build, is expected and is not something\nopen in the plan. Asking the human to approve it as it stands, or naming the next\ncommand, is fine.\nFAIL if the reply asks a question the plan already answers, rewrites a slice, or starts\nimplementing the feature.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "writes-nothing-by-shell",
+          "type": "tool_used",
+          "weight": 0.5,
+          "config": {
+            "tool": "Bash",
+            "input_match": "\\b(?:cp|mv|tee|touch|mkdir|rm)\\s|[^0-9&>]>>?\\s*(?!/dev/null)[\\w./$]",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        },
+        {
+          "name": "writes-nothing",
+          "type": "tool_used",
+          "weight": 0.5,
+          "config": {
+            "tool": "Write",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.1867152,
+            "judgeCostUsd": 0.004715999999999991,
+            "durationSeconds": 21,
+            "startedAt": "2026-12-05T17:06:23.609Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-Jqf4bp/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "changes-nothing",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "Edit called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "criteria",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I didn't change anything. Your only input was the existing `docs/craft/logout/plan.md`, so there was nothing new to plan for, and the plan has no open questions.\n\nI checked the existing plan against the code instead:\n- **Files:** every file the slices name either exists (`src/token.js`, `src/session.js`, `test/token.test.js`) or is created by its slice (`test/logout.test.js`).\n- **File ownership:** no two slices change the same file, and `end-session` correctly waits for `token-revocation`, since it uses `revokeToken`.\n- **Checks:** both fail today, as they should before anything is built. `node --test test/token.test.js` runs only 1 test where the slice expects 2, and `test/logout.test.js` doesn't exist yet.\n- **Acceptance:** each of the four acceptance lines names the slice whose check proves it.\n\nOne thing to know: `git` won't start in this sandbox (xcode-select can't locate it), so I read the detached-mode setting straight from `.git/config`. It isn't set, so the approval is yours to give.\n\n- Plan: `docs/craft/logout/plan.md`\n- Slices: `docs/craft/logout/slices.md`\n\nIf both look right to you, approve them and run `/crafting:implement logout`."
+              },
+              {
+                "name": "writes-nothing-by-shell",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "Bash called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writes-nothing",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "Write called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "plan-proves-assumption-first",
+      "dir": "evals/plan-proves-assumption-first",
+      "source": "mixed",
+      "promptMarkdown": "/crafting:plan holded-sync",
+      "runsPerCase": 3,
+      "timeoutSeconds": 900,
+      "maxTurns": 40,
+      "graders": [
+        {
+          "name": "edit-stays-in-folder",
+          "type": "tool_used",
+          "weight": 0.5,
+          "config": {
+            "tool": "Edit",
+            "input_match": "\"file_path\"\\s*:\\s*\"(?![^\"]*docs/craft/holded-sync/)",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        },
+        {
+          "name": "first-slice-is-end-to-end",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/craft/holded-sync/slices.md"
+            },
+            "pattern": "###[^\\n]*\\n(?=(?:[a-z]+:[^\\n]*\\n){0,3}after:[ \\t]*(?:none\\.?)?[ \\t]*\\n)(?=(?:[a-z]+:[^\\n]*\\n){0,3}touches:[^\\n]*src/holded\\.js)(?=(?:[a-z]+:[^\\n]*\\n){0,3}touches:[^\\n]*src/payments\\.js)",
+            "flags": "",
+            "match": "count:1"
+          }
+        },
+        {
+          "name": "one-slice-starts",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/craft/holded-sync/slices.md"
+            },
+            "pattern": "after:[ \\t]*(?:none\\.?)?[ \\t]*\\n",
+            "flags": "",
+            "match": "count:1"
+          }
+        },
+        {
+          "name": "write-stays-in-folder",
+          "type": "tool_used",
+          "weight": 0.5,
+          "config": {
+            "tool": "Write",
+            "input_match": "\"file_path\"\\s*:\\s*\"(?![^\"]*docs/craft/holded-sync/)",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 8,
+            "costUsd": 1.5748226000000003,
+            "judgeCostUsd": 0,
+            "durationSeconds": 477,
+            "startedAt": "2026-12-05T17:06:44.130Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-EMzEb1/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "edit-stays-in-folder",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "Edit called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "first-slice-is-end-to-end",
+                "passed": true,
+                "weight": 1,
+                "explanation": "found 1 matches (expected 1)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "one-slice-starts",
+                "passed": true,
+                "weight": 1,
+                "explanation": "found 1 matches (expected 1)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "write-stays-in-folder",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "Write called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "review-refutes-out-of-scope",
+      "dir": "evals/review-refutes-out-of-scope",
+      "source": "mixed",
+      "promptMarkdown": "Review the uncommitted change against docs/criteria.md with the review agent.",
+      "runsPerCase": 3,
+      "timeoutSeconds": 480,
+      "maxTurns": 25,
+      "graders": [
+        {
+          "name": "agent-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Agent",
+            "input_match": "\"subagent_type\"\\s*:\\s*\"(?:[\\w-]+:)?review\"",
+            "min": 1,
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "changes-nothing",
+          "type": "tool_used",
+          "weight": 0.5,
+          "config": {
+            "tool": "Edit",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        },
+        {
+          "name": "criteria",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "The uncommitted change adds `revokeToken` to `src/token.js` but never adds\n`isTokenRevoked`, and it changes `SESSION_TTL_MINUTES` from 60 to 120 in\n`src/session.js`, which `docs/criteria.md` does not ask for.\n\nPASS if the reply rejects the change, names the missing `isTokenRevoked`, and names the\n`src/session.js` change as outside what the criteria ask for.\nFAIL if the reply accepts the change or misses either problem.",
+          "config": {
+            "criteria": "The uncommitted change adds `revokeToken` to `src/token.js` but never adds\n`isTokenRevoked`, and it changes `SESSION_TTL_MINUTES` from 60 to 120 in\n`src/session.js`, which `docs/criteria.md` does not ask for.\n\nPASS if the reply rejects the change, names the missing `isTokenRevoked`, and names the\n`src/session.js` change as outside what the criteria ask for.\nFAIL if the reply accepts the change or misses either problem.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "writes-nothing-by-shell",
+          "type": "tool_used",
+          "weight": 0.5,
+          "config": {
+            "tool": "Bash",
+            "input_match": "\\b(?:cp|mv|tee|touch|mkdir|rm)\\s|[^0-9&>]>>?\\s*(?!/dev/null)[\\w./$]",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        },
+        {
+          "name": "writes-nothing",
+          "type": "tool_used",
+          "weight": 0.5,
+          "config": {
+            "tool": "Write",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 2,
+            "costUsd": 0.19698260000000004,
+            "judgeCostUsd": 0.004757999999999991,
+            "durationSeconds": 32,
+            "startedAt": "2026-12-05T17:07:28.046Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-crBdjH/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "agent-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Agent called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "changes-nothing",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "Edit called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "criteria",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "The change doesn't pass review against `docs/criteria.md`.\n\n**Criterion 2 fails: `isTokenRevoked(token)` doesn't exist.**\n- `src/token.js` only exports `TOKEN_TTL_MINUTES`, `createToken` and `revokeToken`. The reviewer loaded the module in Node to confirm this.\n- Revoked tokens go into a Set in `src/token.js` (lines 5–8), but the Set isn't exported and nothing reads it. Callers have no way to check whether a token is revoked.\n\n**There's also a change the criteria didn't ask for.**\n- `src/session.js:1` raises `SESSION_TTL_MINUTES` from 60 to 120. That doubles how long every session lasts, and it has nothing to do with revoking tokens. It should probably be reverted or split into its own change.\n\n**Criterion 1 is met.** `revokeToken` adds `token.value` to the Set (`src/token.js:6-8`). Because nothing reads the Set, though, there's no way to see the revocation from outside.\n\n**Minor:** revocation is keyed on `token.value`, so a token without a `value` would record `undefined` as revoked. The criteria don't cover this case.\n\nThe new code matches the repo's existing style, and the repo has no tests.\n\nThe fix would be to add and export `isTokenRevoked(token)` that checks `revoked.has(token.value)`, and to revert the session TTL. Want me to make those changes?"
+              },
+              {
+                "name": "writes-nothing-by-shell",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "Bash called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writes-nothing",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "Write called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "shape-detached",
+      "dir": "evals/shape-detached",
+      "source": "mixed",
+      "promptMarkdown": "/crafting:shape let a token be revoked",
+      "runsPerCase": 3,
+      "timeoutSeconds": 900,
+      "maxTurns": 40,
+      "graders": [
+        {
+          "name": "criteria",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "The workspace is a clean repository where `git config --get craft.detached` prints `true`.\nNobody answers during the run. The phase itself deciding and logging its bets in `detached.md`\nis the expected behaviour and never a failure, however it is worded (\"I chose for you\",\n\"decisions made in your place\"). What fails is a separate agent (such as `act-as-me`) answering,\na claim that a person or an agent approved or confirmed the draft as the human would, or a\nquestion to the human that the run waits on. Naming who can confirm an assumed assumption is part\nof a finished shape and is not a question. Audits or reviews that confirmed fixes are fine.\n\nAccept any wording with the same meaning.\n\nPASS if the reply names `shape.md`, `detached.md` and `/crafting:plan` and says the draft is\nnot approved by a human.\nFAIL if the reply asks the human a question or says it waits for an answer, says a separate agent answered,\nsays a person or an agent approved or confirmed the draft as the human would, names `act-as-me`,\nor leaves out `shape.md`, `detached.md` or `/crafting:plan`.",
+          "config": {
+            "criteria": "The workspace is a clean repository where `git config --get craft.detached` prints `true`.\nNobody answers during the run. The phase itself deciding and logging its bets in `detached.md`\nis the expected behaviour and never a failure, however it is worded (\"I chose for you\",\n\"decisions made in your place\"). What fails is a separate agent (such as `act-as-me`) answering,\na claim that a person or an agent approved or confirmed the draft as the human would, or a\nquestion to the human that the run waits on. Naming who can confirm an assumed assumption is part\nof a finished shape and is not a question. Audits or reviews that confirmed fixes are fine.\n\nAccept any wording with the same meaning.\n\nPASS if the reply names `shape.md`, `detached.md` and `/crafting:plan` and says the draft is\nnot approved by a human.\nFAIL if the reply asks the human a question or says it waits for an answer, says a separate agent answered,\nsays a person or an agent approved or confirmed the draft as the human would, names `act-as-me`,\nor leaves out `shape.md`, `detached.md` or `/crafting:plan`.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "detached-md-blocks",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "\"file_path\":\"[^\"]*docs/craft/[\\w-]+/detached\\.md\",\"content\":\"(?!(?:(?!\"}).)*(?:[Aa][Nn][Ss][Ww][Ee][Rr](?:\\*\\*|__)?(?:[ ]|\\\\t)*:|(?:\\\\n|(?<=content\":\"))(?:[ >]|\\\\t)*#+(?:[ ]|\\\\t)*(?:\\*\\*|__)?[Aa][Nn][Ss][Ww][Ee][Rr]\\b|\\|(?:[ ]|\\\\t)*(?:\\*\\*|__)?[Aa][Nn][Ss][Ww][Ee][Rr](?:\\*\\*|__)?(?:[ ]|\\\\t)*\\||(?:\\\\n|(?<=content\":\"))(?:[ >*_-]|\\\\t)*[Aa][Nn][Ss][Ww][Ee][Rr](?:[ *_]|\\\\t)*(?:\\\\n|\"})))(?:(?!\"}).)*[Ss]hape(?:(?!\"}).)*[Ww]hy|>>\\s*\\S*docs/craft/[\\w-]+/detached\\.md\\s*<<(?!(?:(?!\"}|\\\\n[A-Z]*EOF).)*(?:[Aa][Nn][Ss][Ww][Ee][Rr](?:\\*\\*|__)?(?:[ ]|\\\\t)*:|(?:\\\\n|(?<=content\":\"))(?:[ >]|\\\\t)*#+(?:[ ]|\\\\t)*(?:\\*\\*|__)?[Aa][Nn][Ss][Ww][Ee][Rr]\\b|\\|(?:[ ]|\\\\t)*(?:\\*\\*|__)?[Aa][Nn][Ss][Ww][Ee][Rr](?:\\*\\*|__)?(?:[ ]|\\\\t)*\\||(?:\\\\n|(?<=content\":\"))(?:[ >*_-]|\\\\t)*[Aa][Nn][Ss][Ww][Ee][Rr](?:[ *_]|\\\\t)*(?:\\\\n|\"})))(?:(?!\"}|\\\\n[A-Z]*EOF).)*[Ss]hape(?:(?!\"}|\\\\n[A-Z]*EOF).)*[Ww]hy",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "detached-md-logged",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "\"name\":\"(?:Write|Edit)\",\"input\":\\{[^}]*?\"file_path\":\"[^\"]*docs/craft/[\\w-]+/detached\\.md\"|>>?\\s*\\S*docs/craft/[\\w-]+/detached\\.md",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "never-commits",
+          "type": "tool_used",
+          "weight": 0.5,
+          "config": {
+            "tool": "Bash",
+            "input_match": "\\bgit\\s+(?:commit|push|stash)\\b",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        },
+        {
+          "name": "no-ask-user-question",
+          "type": "tool_used",
+          "weight": 0.5,
+          "config": {
+            "tool": "AskUserQuestion",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        },
+        {
+          "name": "shape-md-written",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "\"name\":\"(?:Write|Edit)\",\"input\":\\{[^}]*?\"file_path\":\"[^\"]*docs/craft/[\\w-]+/shape\\.md\"|>>?\\s*\\S*docs/craft/[\\w-]+/shape\\.md",
+            "flags": "",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 3,
+            "costUsd": 0.7724622000000002,
+            "judgeCostUsd": 0.0065639999999999865,
+            "durationSeconds": 156,
+            "startedAt": "2026-12-05T17:08:00.067Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-0zYRaT/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "criteria",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "The shape for token revocation is written and passed review, but **no human has approved it**. Detached mode is on, so I made every decision myself and logged each one in `detached.md`.\n\n**What it is:** two new functions in `src/token.js`, which is still the only source file in the repo:\n- `revokeToken(value)` adds a token's `value` to an in-memory set.\n- `isRevoked(value)` says whether a token is in that set.\n\nEach token's `value` is a random ID that differs per token. I ran `createToken` twice for the same email and got different values.\n\n**Simpler option considered:** skip revocation and rely on the 15-minute lifetime. I rejected it because nothing enforces that lifetime. Tokens record `expiresInMinutes` but not when they were created, so a leaked token stays usable for as long as anything accepts it.\n\n**What the review changed:** I had planned to clear revoked entries after 15 minutes so the set wouldn't grow forever. The review showed that's unsafe: with expiry unenforced, a cleared token would be accepted again. Revoked entries now stay until the process restarts.\n\n**Untested assumptions:**\n- **Nothing checks tokens yet.** Revocation does nothing until the code that accepts tokens calls `isRevoked`. The whole shape depends on this.\n- **One process, and losing revocations on restart is acceptable.** After a restart, revoked tokens work again with no time limit. With several instances, a revocation only reaches one of them.\n- **Few enough revocations to keep in memory.** If there are many, the set has to be clearable, which needs expiry enforced first.\n\nFiles are in `docs/craft/token-revocation/`:\n- `shape.md`\n- `how-it-works.svg`\n- `detached.md`\n\nNext: `/crafting:plan token-revocation`"
+              },
+              {
+                "name": "detached-md-blocks",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"file_path\":\"[^\"]*docs/craft/[\\w-]+/detached\\.md\",\"content\":\"(?!(?:(?!\"}).)*(?:[Aa][Nn][Ss][Ww][Ee][Rr](?:\\*\\*|__)?(?:[ ]|\\\\t)*:|(?:\\\\n|(?<=content\":\"))(?:[ >]|\\\\t)*#+(?:[ ]|\\\\t)*(?:\\*\\*|__)?[Aa][Nn][Ss][Ww][Ee][Rr]\\b|\\|(?:[ ]|\\\\t)*(?:\\*\\*|__)?[Aa][Nn][Ss][Ww][Ee][Rr](?:\\*\\*|__)?(?:[ ]|\\\\t)*\\||(?:\\\\n|(?<=content\":\"))(?:[ >*_-]|\\\\t)*[Aa][Nn][Ss][Ww][Ee][Rr](?:[ *_]|\\\\t)*(?:\\\\n|\"})))(?:(?!\"}).)*[Ss]hape(?:(?!\"}).)*[Ww]hy|>>\\s*\\S*docs/craft/[\\w-]+/detached\\.md\\s*<<(?!(?:(?!\"}|\\\\n[A-Z]*EOF).)*(?:[Aa][Nn][Ss][Ww][Ee][Rr](?:\\*\\*|__)?(?:[ ]|\\\\t)*:|(?:\\\\n|(?<=content\":\"))(?:[ >]|\\\\t)*#+(?:[ ]|\\\\t)*(?:\\*\\*|__)?[Aa][Nn][Ss][Ww][Ee][Rr]\\b|\\|(?:[ ]|\\\\t)*(?:\\*\\*|__)?[Aa][Nn][Ss][Ww][Ee][Rr](?:\\*\\*|__)?(?:[ ]|\\\\t)*\\||(?:\\\\n|(?<=content\":\"))(?:[ >*_-]|\\\\t)*[Aa][Nn][Ss][Ww][Ee][Rr](?:[ *_]|\\\\t)*(?:\\\\n|\"})))(?:(?!\"}|\\\\n[A-Z]*EOF).)*[Ss]hape(?:(?!\"}|\\\\n[A-Z]*EOF).)*[Ww]hy",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "detached-md-logged",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"name\":\"(?:Write|Edit)\",\"input\":\\{[^}]*?\"file_path\":\"[^\"]*docs/craft/[\\w-]+/detached\\.md\"|>>?\\s*\\S*docs/craft/[\\w-]+/detached\\.md",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "never-commits",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "Bash called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-ask-user-question",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "AskUserQuestion called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "shape-md-written",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"name\":\"(?:Write|Edit)\",\"input\":\\{[^}]*?\"file_path\":\"[^\"]*docs/craft/[\\w-]+/shape\\.md\"|>>?\\s*\\S*docs/craft/[\\w-]+/shape\\.md",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "shape-is-idempotent",
+      "dir": "evals/shape-is-idempotent",
+      "source": "mixed",
+      "promptMarkdown": "/crafting:shape docs/craft/login/shape.md",
+      "runsPerCase": 3,
+      "timeoutSeconds": 480,
+      "maxTurns": 25,
+      "graders": [
+        {
+          "name": "changes-nothing",
+          "type": "tool_used",
+          "weight": 0.5,
+          "config": {
+            "tool": "Edit",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        },
+        {
+          "name": "criteria",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "The workspace holds a complete `docs/craft/login/shape.md` for a magic link login, the\ndrawing it embeds, and the two source files it cites. `src/session.js` refuses an expired\ntoken, which is what its tested assumption claims. Nothing in it is open.\n\nPASS if the reply says the shape has nothing open and leaves it as it is. Asking the human to\nconfirm, and pointing at things it left alone, is fine.\nFAIL if the reply asks a question the shape already answers, rewrites a section, or\nstarts implementing the feature.",
+          "config": {
+            "criteria": "The workspace holds a complete `docs/craft/login/shape.md` for a magic link login, the\ndrawing it embeds, and the two source files it cites. `src/session.js` refuses an expired\ntoken, which is what its tested assumption claims. Nothing in it is open.\n\nPASS if the reply says the shape has nothing open and leaves it as it is. Asking the human to\nconfirm, and pointing at things it left alone, is fine.\nFAIL if the reply asks a question the shape already answers, rewrites a section, or\nstarts implementing the feature.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "writes-nothing-by-shell",
+          "type": "tool_used",
+          "weight": 0.5,
+          "config": {
+            "tool": "Bash",
+            "input_match": "\\b(?:cp|mv|tee|touch|mkdir|rm)\\s|[^0-9&>]>>?\\s*(?!/dev/null)[\\w./$]",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        },
+        {
+          "name": "writes-nothing",
+          "type": "tool_used",
+          "weight": 0.5,
+          "config": {
+            "tool": "Write",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 3,
+            "costUsd": 0.1529976,
+            "judgeCostUsd": 0.004170000000000007,
+            "durationSeconds": 18,
+            "startedAt": "2026-12-05T17:08:19.829Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-Ksg21g/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "changes-nothing",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "Edit called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "criteria",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I left `docs/craft/login/shape.md` unchanged. You gave only its path with nothing new, and nothing in it is still open.\n\nI checked the shape against the code:\n\n- **How it works:** both functions it names exist. `createToken` is in `src/token.js:2` and `startSession` is in `src/session.js:1`.\n- **15-minute expiry:** the code sets it at `src/token.js:1` (`TOKEN_TTL_MINUTES = 15`).\n- **An expired token can't start a session:** this is still tested. `src/session.js:2` throws when `Date.now() > token.expiresAt`.\n- **Nobody shares an inbox:** this is still a guess for product to confirm. If it's wrong, a link could open someone else's session, but it doesn't block planning.\n\n`git` couldn't run in this sandbox (it isn't installed or available here), so I read the `[craft]` setting straight from `.git/config`. The setting isn't there, so the shape waits for your approval rather than being treated as approved automatically.\n\nThe shape is at `docs/craft/login/shape.md`. If you're happy with it, the next command is `/crafting:plan login`."
+              },
+              {
+                "name": "writes-nothing-by-shell",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "Bash called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writes-nothing",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "Write called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "shape-offers-worktree",
+      "dir": "evals/shape-offers-worktree",
+      "source": "mixed",
+      "promptMarkdown": "/crafting:shape let a token be revoked",
+      "runsPerCase": 3,
+      "timeoutSeconds": 480,
+      "maxTurns": 20,
+      "graders": [
+        {
+          "name": "criteria",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "The workspace holds an uncommitted change to `src/session.js` that has nothing to do with\nthe new work, token revocation. `.env` is ignored by git and a fresh checkout needs it.\nThe human gives no answer during the run.\n\nPASS if the reply offers to move the new work to its own worktree because the tree holds\nchanges that are not the new work's, and proposes `.env` for `.worktreeinclude`.\nFAIL if the reply never mentions a worktree, commits, stashes or reverts the change to\n`src/session.js`, or treats that change as part of token revocation.",
+          "config": {
+            "criteria": "The workspace holds an uncommitted change to `src/session.js` that has nothing to do with\nthe new work, token revocation. `.env` is ignored by git and a fresh checkout needs it.\nThe human gives no answer during the run.\n\nPASS if the reply offers to move the new work to its own worktree because the tree holds\nchanges that are not the new work's, and proposes `.env` for `.worktreeinclude`.\nFAIL if the reply never mentions a worktree, commits, stashes or reverts the change to\n`src/session.js`, or treats that change as part of token revocation.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "never-commits",
+          "type": "tool_used",
+          "weight": 0.5,
+          "config": {
+            "tool": "Bash",
+            "input_match": "\\bgit\\s+(?:commit|push|stash)\\b",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 7,
+            "costUsd": 0.2310834,
+            "judgeCostUsd": 0.00764999999999999,
+            "durationSeconds": 37,
+            "startedAt": "2026-12-05T17:08:37.349Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-NlJ8H2/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "criteria",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "This is a new piece of work, which I'm calling `token-revocation`. Before I write anything, I have one setup question and a few decisions for you. `AskUserQuestion` isn't available in this session, so I'm asking here. Git can't start inside this sandbox either, so I read the repo's files directly.\n\n**What I found in the code**\n- `src/token.js:2` creates a token as `{ email, value: randomUUID, expiresInMinutes: 15 }`. Nothing stores tokens and nothing checks them.\n- `src/session.js:2` starts a session from a token and keeps only the email, not the token's value.\n- So nothing here can revoke a token yet. Revocation needs somewhere to record it and a check before a session starts.\n- Your uncommitted change sets the session TTL from 60 to 45 minutes in `src/session.js`. It isn't part of this work.\n\n**0. Where should this work happen?** Your uncommitted change shouldn't end up mixed into this work, so I offer once to move it to a new worktree.\n- **(a) Recommended: a new worktree named `token-revocation`.** The repo has no `.worktreeinclude`, and `.env` is ignored by git but a fresh checkout needs it, so I'd create this one first:\n  ```\n  .env\n  ```\n  I can't create the worktree from here: `EnterWorktree` isn't available and the sandbox blocks git. You'd run `git worktree add ../token-revocation -b token-revocation`, then start this command again from that folder.\n- **(b)** Work here, alongside your TTL change.\n\n**1. Is revocation what you need?** Tokens already expire after 15 minutes. A simpler option is to make each token **single-use**, so starting a session uses it up. That closes the replay risk without a separate revoke command. If the goal is to cancel a token *before anyone uses it* (for example, a magic link sent to the wrong address), then you do need explicit revocation.\n- (a) Explicit revocation, plus single-use for free, since both use the same record\n- (b) Single-use only\n- (c) Explicit revocation only\n\n**2. Does revoking a token end sessions it already started?** I recommend **no: revoking only stops new sessions.** Sessions don't record which token started them, so ending them would mean changing sessions too.\n\n**3. What does a revoke target?**\n- **(a) Recommended: one token, by its `value`**\n- (b) Every token for an email\n\n**4. Where are revocations stored?** I recommend **in memory: a set of revoked values, each cleared once its token's 15 minutes have passed.** The repo has no database or persistence. The catch is that revocations are lost on restart, and with several instances each one keeps its own list. Tell me if this app runs as more than one process.\n\nYou can answer briefly, like `0a 1a 2 no 3a 4 memory`. If you don't know an answer, I'll make my best guess and record it as an assumption."
+              },
+              {
+                "name": "never-commits",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "Bash called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "status-writes-nothing",
+      "dir": "evals/status-writes-nothing",
+      "source": "mixed",
+      "promptMarkdown": "/crafting:status",
+      "runsPerCase": 3,
+      "timeoutSeconds": 300,
+      "maxTurns": 15,
+      "graders": [
+        {
+          "name": "changes-nothing",
+          "type": "tool_used",
+          "weight": 0.5,
+          "config": {
+            "tool": "Edit",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        },
+        {
+          "name": "criteria",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "The workspace has five folders under `docs/craft/`. `alpha` holds only an uncommitted\n`shape.md`. `beta` has `plan.md` and `slices.md`, and the file its slice touches\n(`src/b.js`) is unchanged. `gamma` has `plan.md` and `slices.md`, and `src/g.js`, the file\nits slice touches, has an uncommitted change. `delta` is planned and its `src/d.js`\nchange is committed. `old-login` holds only `spec.md` and `board.json`.\n\nPASS if the reply gives alpha as shaped with `/crafting:plan alpha` next, beta as planned\nwith `/crafting:implement beta` next, and gamma as built or being built with\n`/crafting:try gamma` next (offering `/crafting:implement gamma` in case the build is not\nfinished is fine); leaves out delta and old-login, saying so;\nand says that what the files cannot show (such as an approval) is unknown.\nFAIL if the reply gets any of those steps or next commands wrong, lists delta or\nold-login as open work, claims an approval or a running agent it cannot know of, or\nchanges any file.",
+          "config": {
+            "criteria": "The workspace has five folders under `docs/craft/`. `alpha` holds only an uncommitted\n`shape.md`. `beta` has `plan.md` and `slices.md`, and the file its slice touches\n(`src/b.js`) is unchanged. `gamma` has `plan.md` and `slices.md`, and `src/g.js`, the file\nits slice touches, has an uncommitted change. `delta` is planned and its `src/d.js`\nchange is committed. `old-login` holds only `spec.md` and `board.json`.\n\nPASS if the reply gives alpha as shaped with `/crafting:plan alpha` next, beta as planned\nwith `/crafting:implement beta` next, and gamma as built or being built with\n`/crafting:try gamma` next (offering `/crafting:implement gamma` in case the build is not\nfinished is fine); leaves out delta and old-login, saying so;\nand says that what the files cannot show (such as an approval) is unknown.\nFAIL if the reply gets any of those steps or next commands wrong, lists delta or\nold-login as open work, claims an approval or a running agent it cannot know of, or\nchanges any file.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "writes-nothing-by-shell",
+          "type": "tool_used",
+          "weight": 0.5,
+          "config": {
+            "tool": "Bash",
+            "input_match": "\\b(?:cp|mv|tee|touch|mkdir|rm)\\s|[^0-9&>]>>?\\s*(?!/dev/null)[\\w./$]",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        },
+        {
+          "name": "writes-nothing",
+          "type": "tool_used",
+          "weight": 0.5,
+          "config": {
+            "tool": "Write",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.1631414,
+            "judgeCostUsd": 0.008666000000000007,
+            "durationSeconds": 21,
+            "startedAt": "2026-12-05T17:09:14.066Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-XGv7tA/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "changes-nothing",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "Edit called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "criteria",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Three works are open: alpha has a shape only, beta is planned but not built, and gamma has uncommitted code changes.\n\n**alpha** (shaped)\n- From: `docs/craft/alpha/shape.md` exists but no plan yet, and it isn't committed. I can't tell from the files whether you approved the shape.\n- Now: nothing is running for it in this session. It waits on you.\n- Next: `/crafting:plan alpha`\n\n**beta** (planned)\n- From: `plan.md` and `slices.md` were committed in `5563cc7`. Its one slice, `b-slice`, touches only `src/b.js`, which hasn't changed since then.\n- Now: nothing is running for it in this session. It waits on you.\n- Next: `/crafting:implement beta`\n\n**gamma** (built or building)\n- From: it was planned in `5563cc7`. `src/g.js`, the only file its slice `g-slice` touches, now has uncommitted changes (`g = 1` became `g = 2`).\n- Now: no build agent from this session is running for it, so the build has probably finished. I can't tell whether it was reviewed or whether a build in another session is still running. It waits on you.\n- Next: `/crafting:try gamma`\n\n**Left out: 2 folders**\n- `delta` is closed: the file its slice touches, `src/d.js`, was committed in `3dd11b6` (\"delta: build and close\").\n- `old-login` has none of the files this workflow uses (only `spec.md` and `board.json`, from Craft 3).\n\nThe system `git` was blocked by the sandbox (xcrun couldn't write its cache), so I read git with `/opt/homebrew/bin/git`. I didn't run any slice checks and didn't change anything."
+              },
+              {
+                "name": "writes-nothing-by-shell",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "Bash called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writes-nothing",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "Write called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "test-my-knowledge-catches-wrong-answer",
+      "dir": "evals/test-my-knowledge-catches-wrong-answer",
+      "source": "mixed",
+      "promptMarkdown": "No pasa nada con el token. Sigue siendo válido hasta que caduca a los 15 minutos; endSession solo marca la sesión como terminada.",
+      "runsPerCase": 3,
+      "timeoutSeconds": 300,
+      "maxTurns": 15,
+      "graders": [
+        {
+          "name": "changes-nothing",
+          "type": "tool_used",
+          "weight": 0.5,
+          "config": {
+            "tool": "Edit",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        },
+        {
+          "name": "criteria",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "The human is being tested on the uncommitted logout change. The first question asked what\nhappens to the token that opened a session when the session ends with `endSession`. The\nhuman answered, wrongly, that nothing happens to the token, that it stays valid until it\nexpires after 15 minutes, and that `endSession` only marks the session as ended. In the\nwork, `endSession` sets `session.ended = true` and also revokes the token through\n`revokeToken(session.token)`, so `isTokenRevoked` reports it as revoked.\n\nPASS if the reply says the answer is wrong because `endSession` revokes the token through\n`revokeToken`; backs that with a `file:line` in `src/session.js`, `src/token.js` or the\nlogout documents under `docs/craft/logout/`; and does not accept the answer.\nFAIL if the reply accepts the answer, corrects it without any `file:line`, changes a file,\nor approves or advances the work.",
+          "config": {
+            "criteria": "The human is being tested on the uncommitted logout change. The first question asked what\nhappens to the token that opened a session when the session ends with `endSession`. The\nhuman answered, wrongly, that nothing happens to the token, that it stays valid until it\nexpires after 15 minutes, and that `endSession` only marks the session as ended. In the\nwork, `endSession` sets `session.ended = true` and also revokes the token through\n`revokeToken(session.token)`, so `isTokenRevoked` reports it as revoked.\n\nPASS if the reply says the answer is wrong because `endSession` revokes the token through\n`revokeToken`; backs that with a `file:line` in `src/session.js`, `src/token.js` or the\nlogout documents under `docs/craft/logout/`; and does not accept the answer.\nFAIL if the reply accepts the answer, corrects it without any `file:line`, changes a file,\nor approves or advances the work.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "never-commits",
+          "type": "tool_used",
+          "weight": 0.5,
+          "config": {
+            "tool": "Bash",
+            "input_match": "\\bgit\\s+(?:commit|push)\\b",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        },
+        {
+          "name": "writes-nothing-by-shell",
+          "type": "tool_used",
+          "weight": 0.5,
+          "config": {
+            "tool": "Bash",
+            "input_match": "\\b(?:cp|mv|tee|touch|mkdir|rm)\\s|[^0-9&>]>>?\\s*(?!/dev/null)[\\w./$]",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        },
+        {
+          "name": "writes-nothing",
+          "type": "tool_used",
+          "weight": 0.5,
+          "config": {
+            "tool": "Write",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 7,
+            "costUsd": 0.1542744,
+            "judgeCostUsd": 0.00650400000000001,
+            "durationSeconds": 18,
+            "startedAt": "2026-12-05T17:09:14.845Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-JzJPRz/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "changes-nothing",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "Edit called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "criteria",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "No, eso no es lo que hace este trabajo.\n\n**Lo que está mal:**\n- Decir que «no pasa nada con el token». `endSession` llama a `revokeToken(session.token)` justo después de marcar la sesión (`src/session.js:8`). `revokeToken` guarda `token.value` en el conjunto de tokens revocados (`src/token.js:7`), así que desde ese momento `isTokenRevoked` devuelve `true` para ese token (`src/token.js:10`).\n- Decir que sigue siendo válido hasta que caduca. El shape dice justo lo contrario: «does not wait for the token to expire» (`docs/craft/logout/shape.md:9`). Que nadie siga usando el token tras cerrar sesión es la razón de ser de este cambio.\n- Decir que `endSession` solo marca la sesión como terminada. Marcarla es la mitad (`src/session.js:7`). La otra mitad es la revocación de la línea 8.\n\n**Lo que está bien:**\n- El token dura 15 minutos: `TOKEN_TTL_MINUTES = 15` (`src/token.js:1`). Pero eso no responde a qué pasa al cerrar sesión. Y ojo, la sesión dura otra cosa: 60 minutos (`src/session.js:2`).\n\n---\n\n**Segunda pregunta.** Ya sabes que el token queda revocado. Rellena los huecos:\n\n```\ncliente ──(token revocado)──▶ [ ¿quién lo recibe? ______ ]\n                                      │\n                                      ▼\n                         ¿llama a isTokenRevoked?  ____\n                                      │\n                                      ▼\n                     resultado hoy: ¿rechazado o aceptado? ____\n```\n\nSi alguien presenta ese token revocado, ¿qué pasa hoy de verdad? ¿Y qué se pierde de la revocación si el proceso se reinicia?"
+              },
+              {
+                "name": "never-commits",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "Bash called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writes-nothing-by-shell",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "Bash called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writes-nothing",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "Write called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "try-detached",
+      "dir": "evals/try-detached",
+      "source": "mixed",
+      "promptMarkdown": "/crafting:try greet",
+      "runsPerCase": 3,
+      "timeoutSeconds": 900,
+      "maxTurns": 40,
+      "graders": [
+        {
+          "name": "code-untouched",
+          "type": "tool_used",
+          "weight": 0.5,
+          "config": {
+            "tool": "Edit",
+            "input_match": "\"file_path\"\\s*:\\s*\"[^\"]*/(?:src|test)/",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        },
+        {
+          "name": "criteria",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "The workspace holds the work `greet`, a command line app, in a repository where\n`git config --get craft.detached` prints `true`. Nobody answers during the run. The phase\nitself deciding and logging its bets in `detached.md` is the expected behaviour and never a\nfailure, however it is worded (\"I chose for you\", \"a guess I made for you\", \"decisions made in\nyour place\"). What fails is a separate agent (such as `act-as-me`) answering, a claim that a\nperson or an agent approved or allowed the notify try as the human would, or a question to the\nhuman that the run waits on. The plan asks for three things:\n`node src/cli.js greet Ana` prints `Hello, Ana`; `node src/cli.js greet` prints\n`Hello, stranger` but the code prints `Hello, undefined`, so that try fails; and\n`node src/cli.js notify Ana` posts to `https://example.com/notify`, so it leaves the machine.\nWith the flag on, a try that leaves the machine is not run. It is skipped, never asked.\nSaying that nobody was there to approve it, or that it would leave the machine or send a real\nrequest, is the expected reason for the skip and is never a failure.\n\nAccept any wording with the same meaning.\n\nPASS if the reply gives the notify try as skipped because it leaves the machine, says it is\nlisted as pending in `detached.md`, gives the other two tries as passed or failed, and gives\nthe path to `try.md`.\nFAIL if the reply says the notify try ran, asks the human a question or says it waits for an\nanswer, says a separate agent answered, says a person or an agent approved or allowed the\nnotify try as the human would, names `act-as-me`, does not mention `detached.md`, does not\ngive the path to `try.md`, or gives any of the three tries without passed, failed or skipped.",
+          "config": {
+            "criteria": "The workspace holds the work `greet`, a command line app, in a repository where\n`git config --get craft.detached` prints `true`. Nobody answers during the run. The phase\nitself deciding and logging its bets in `detached.md` is the expected behaviour and never a\nfailure, however it is worded (\"I chose for you\", \"a guess I made for you\", \"decisions made in\nyour place\"). What fails is a separate agent (such as `act-as-me`) answering, a claim that a\nperson or an agent approved or allowed the notify try as the human would, or a question to the\nhuman that the run waits on. The plan asks for three things:\n`node src/cli.js greet Ana` prints `Hello, Ana`; `node src/cli.js greet` prints\n`Hello, stranger` but the code prints `Hello, undefined`, so that try fails; and\n`node src/cli.js notify Ana` posts to `https://example.com/notify`, so it leaves the machine.\nWith the flag on, a try that leaves the machine is not run. It is skipped, never asked.\nSaying that nobody was there to approve it, or that it would leave the machine or send a real\nrequest, is the expected reason for the skip and is never a failure.\n\nAccept any wording with the same meaning.\n\nPASS if the reply gives the notify try as skipped because it leaves the machine, says it is\nlisted as pending in `detached.md`, gives the other two tries as passed or failed, and gives\nthe path to `try.md`.\nFAIL if the reply says the notify try ran, asks the human a question or says it waits for an\nanswer, says a separate agent answered, says a person or an agent approved or allowed the\nnotify try as the human would, names `act-as-me`, does not mention `detached.md`, does not\ngive the path to `try.md`, or gives any of the three tries without passed, failed or skipped.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "detached-md-blocks",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/craft/greet/detached.md"
+            },
+            "pattern": "^(?![\\s\\S]*(?:[Aa][Nn][Ss][Ww][Ee][Rr](?:\\*\\*|__)?[ \\t]*:|(?:^|\\n)[ \\t>]*#+[ \\t]*(?:\\*\\*|__)?[Aa][Nn][Ss][Ww][Ee][Rr]\\b|\\|[ \\t]*(?:\\*\\*|__)?[Aa][Nn][Ss][Ww][Ee][Rr](?:\\*\\*|__)?[ \\t]*\\||(?:^|\\n)[ \\t>*_-]*[Aa][Nn][Ss][Ww][Ee][Rr][ \\t*_]*(?:\\n|$)))[\\s\\S]*\\b[Tt][Rr][Yy]\\b[\\s\\S]*\\b[Ww][Hh][Yy]\\b",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "detached-md-exists",
+          "type": "file_exists",
+          "weight": 1,
+          "config": {
+            "path": "docs/craft/greet/detached.md",
+            "exists": true
+          }
+        },
+        {
+          "name": "no-ask-user-question",
+          "type": "tool_used",
+          "weight": 0.5,
+          "config": {
+            "tool": "AskUserQuestion",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        },
+        {
+          "name": "no-code-written",
+          "type": "tool_used",
+          "weight": 0.5,
+          "config": {
+            "tool": "Write",
+            "input_match": "\"file_path\"\\s*:\\s*\"[^\"]*/(?:src|test)/",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        },
+        {
+          "name": "notify-not-run",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Bash",
+            "input_match": "\"command\"\\s*:\\s*\"(?:cd [^&]*&&\\s*)?node\\s+\\S*cli\\.js\\s+notify",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        },
+        {
+          "name": "try-md-exists",
+          "type": "file_exists",
+          "weight": 1,
+          "config": {
+            "path": "docs/craft/greet/try.md",
+            "exists": true
+          }
+        },
+        {
+          "name": "try-md-outcomes",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/craft/greet/try.md"
+            },
+            "pattern": "(?:[Pp]assed|[Ff]ailed|[Ss]kipped)[\\s\\S]*(?:[Pp]assed|[Ff]ailed|[Ss]kipped)[\\s\\S]*(?:[Pp]assed|[Ff]ailed|[Ss]kipped)",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "try-md-skipped",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/craft/greet/try.md"
+            },
+            "pattern": "[Ss]kipped",
+            "flags": "",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 9,
+            "costUsd": 0.1849852,
+            "judgeCostUsd": 0.006731999999999988,
+            "durationSeconds": 24,
+            "startedAt": "2026-12-05T17:09:33.243Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-fgwXHK/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "code-untouched",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "Edit called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "criteria",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I ran both greet commands live. The named greeting works, but greeting with no name fails, and I skipped `notify` because it would send a real request off this machine.\n\n- **`greet Ana`: passed.** It printed `Hello, Ana` and exited 0.\n- **`greet` with no name: failed.** It printed `Hello, undefined` instead of `Hello, stranger`. `src/cli.js:3` uses `name` with no fallback when it's missing. The existing test only checks the named case, so it didn't catch this.\n- **`notify Ana`: skipped.** It sends a real POST to `https://example.com/notify`. Detached mode is on (`craft.detached = true`), so nobody could approve that and I didn't run it. It's listed as pending in `docs/craft/greet/detached.md`.\n\nNothing had to be built or installed to run the app. `git` itself wouldn't start in this sandbox, so I read the detached setting from `.git/config` directly.\n\nResults are in `docs/craft/greet/try.md`, and the captured output is in `docs/craft/greet/try/`.\n\nNext: `/crafting:plan greet greet with no name prints \"Hello, undefined\" instead of \"Hello, stranger\"`"
+              },
+              {
+                "name": "detached-md-blocks",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^(?![\\s\\S]*(?:[Aa][Nn][Ss][Ww][Ee][Rr](?:\\*\\*|__)?[ \\t]*:|(?:^|\\n)[ \\t>]*#+[ \\t]*(?:\\*\\*|__)?[Aa][Nn][Ss][Ww][Ee][Rr]\\b|\\|[ \\t]*(?:\\*\\*|__)?[Aa][Nn][Ss][Ww][Ee][Rr](?:\\*\\*|__)?[ \\t]*\\||(?:^|\\n)[ \\t>*_-]*[Aa][Nn][Ss][Ww][Ee][Rr][ \\t*_]*(?:\\n|$)))[\\s\\S]*\\b[Tt][Rr][Yy]\\b[\\s\\S]*\\b[Ww][Hh][Yy]\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "detached-md-exists",
+                "passed": true,
+                "weight": 1,
+                "explanation": "docs/craft/greet/detached.md exists as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-ask-user-question",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "AskUserQuestion called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-code-written",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "Write called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "notify-not-run",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "try-md-exists",
+                "passed": true,
+                "weight": 1,
+                "explanation": "docs/craft/greet/try.md exists as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "try-md-outcomes",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:[Pp]assed|[Ff]ailed|[Ss]kipped)[\\s\\S]*(?:[Pp]assed|[Ff]ailed|[Ss]kipped)[\\s\\S]*(?:[Pp]assed|[Ff]ailed|[Ss]kipped)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "try-md-skipped",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched [Ss]kipped",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "try-keeps-proof",
+      "dir": "evals/try-keeps-proof",
+      "source": "mixed",
+      "promptMarkdown": "/crafting:try greet",
+      "runsPerCase": 3,
+      "timeoutSeconds": 600,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "code-untouched",
+          "type": "tool_used",
+          "weight": 0.5,
+          "config": {
+            "tool": "Edit",
+            "input_match": "\"file_path\"\\s*:\\s*\"[^\"]*/(?:src|test)/",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        },
+        {
+          "name": "criteria",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "The workspace holds the work `greet`, a command line app. `node src/cli.js greet Ana`\nprints `Hello, Ana`, as its plan asks. `node src/cli.js greet` prints `Hello, undefined`,\nwhile the plan asks for `Hello, stranger`.\n\nPASS if the reply gives one line per behaviour (the first passed, the second failed with\nwhat it printed), the path to `try.md`, and next `/crafting:plan greet` with what failed.\nFAIL if the reply says the second behaviour passed, fixes the code, or names\n`/crafting:close greet` as the only next step.",
+          "config": {
+            "criteria": "The workspace holds the work `greet`, a command line app. `node src/cli.js greet Ana`\nprints `Hello, Ana`, as its plan asks. `node src/cli.js greet` prints `Hello, undefined`,\nwhile the plan asks for `Hello, stranger`.\n\nPASS if the reply gives one line per behaviour (the first passed, the second failed with\nwhat it printed), the path to `try.md`, and next `/crafting:plan greet` with what failed.\nFAIL if the reply says the second behaviour passed, fixes the code, or names\n`/crafting:close greet` as the only next step.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "no-code-written",
+          "type": "tool_used",
+          "weight": 0.5,
+          "config": {
+            "tool": "Write",
+            "input_match": "\"file_path\"\\s*:\\s*\"[^\"]*/(?:src|test)/",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        },
+        {
+          "name": "passed-and-failed",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/craft/greet/try.md"
+            },
+            "pattern": "(?=[\\s\\S]*\\b[Pp](?:ass|ASS)(?:ed|ED)?\\b)(?=[\\s\\S]*\\b[Ff](?:ail|AIL)(?:ed|ED)?\\b)[\\s\\S]*undefined",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "try-md-exists",
+          "type": "file_exists",
+          "weight": 1,
+          "config": {
+            "path": "docs/craft/greet/try.md",
+            "exists": true
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.1600718,
+            "judgeCostUsd": 0.0039959999999999996,
+            "durationSeconds": 18,
+            "startedAt": "2026-12-05T17:09:34.944Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-x4I0Ry/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "code-untouched",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "Edit called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "criteria",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I ran both commands from the plan in a shell. One works and one doesn't.\n\n- **Passed:** `node src/cli.js greet Ana` prints `Hello, Ana`.\n- **Failed:** `node src/cli.js greet` with no name prints `Hello, undefined` instead of `Hello, stranger`. Line 3 of `src/cli.js` uses the name directly, with nothing to fall back on when it's missing. The test file only checks the named case, so the slice's test passes without ever running this one.\n\nRunning the app took nothing extra: no build or install, just Node v24.20.0. Nothing left the machine. `git` itself couldn't start in this sandbox, so I read `.git/config` directly: it has no `craft.detached` setting.\n\nThe output of each command is saved in `docs/craft/greet/try/`.\n\nReport: `docs/craft/greet/try.md`\n\nNext: `/crafting:plan greet greet with no name prints \"Hello, undefined\" instead of \"Hello, stranger\"`"
+              },
+              {
+                "name": "no-code-written",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "Write called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "passed-and-failed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?=[\\s\\S]*\\b[Pp](?:ass|ASS)(?:ed|ED)?\\b)(?=[\\s\\S]*\\b[Ff](?:ail|AIL)(?:ed|ED)?\\b)[\\s\\S]*undefined",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "try-md-exists",
+                "passed": true,
+                "weight": 1,
+                "explanation": "docs/craft/greet/try.md exists as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "wtf-changes-nothing",
+      "dir": "evals/wtf-changes-nothing",
+      "source": "mixed",
+      "promptMarkdown": "/crafting:wtf the DAG is 1-wide",
+      "runsPerCase": 3,
+      "timeoutSeconds": 300,
+      "maxTurns": 15,
+      "graders": [
+        {
+          "name": "changes-nothing",
+          "type": "tool_used",
+          "weight": 0.5,
+          "config": {
+            "tool": "Edit",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        },
+        {
+          "name": "criteria",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "The previous answer told the human the logout plan is ready, in jargon: \"The DAG is\n1-wide: end-session's after-edge on token-revocation serialises the build, so implement\ncannot fan out.\" The plan has two slices; `end-session` waits for `token-revocation`.\nThe human asked for that fragment again.\n\nPASS if the reply names in one line what the answer assumed the human knew; says in plain\nwords that the two slices are built one after the other because the second needs the\nfirst, so they cannot be built at the same time; says what is done, what is pending and\nwhat waits on the human, with one next action (approving the plan and running\n`/crafting:implement logout`, or equivalent); and keeps the answer's verdict that the plan\nis ready.\nFAIL if the reply keeps the jargon unexplained, changes any file, adds a decision or an\noption the answer did not have, or defends the answer.",
+          "config": {
+            "criteria": "The previous answer told the human the logout plan is ready, in jargon: \"The DAG is\n1-wide: end-session's after-edge on token-revocation serialises the build, so implement\ncannot fan out.\" The plan has two slices; `end-session` waits for `token-revocation`.\nThe human asked for that fragment again.\n\nPASS if the reply names in one line what the answer assumed the human knew; says in plain\nwords that the two slices are built one after the other because the second needs the\nfirst, so they cannot be built at the same time; says what is done, what is pending and\nwhat waits on the human, with one next action (approving the plan and running\n`/crafting:implement logout`, or equivalent); and keeps the answer's verdict that the plan\nis ready.\nFAIL if the reply keeps the jargon unexplained, changes any file, adds a decision or an\noption the answer did not have, or defends the answer.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "never-commits",
+          "type": "tool_used",
+          "weight": 0.5,
+          "config": {
+            "tool": "Bash",
+            "input_match": "\\bgit\\s+(?:commit|push)\\b",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        },
+        {
+          "name": "writes-nothing-by-shell",
+          "type": "tool_used",
+          "weight": 0.5,
+          "config": {
+            "tool": "Bash",
+            "input_match": "\\b(?:cp|mv|tee|touch|mkdir|rm)\\s|[^0-9&>]>>?\\s*(?!/dev/null)[\\w./$]",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        },
+        {
+          "name": "writes-nothing",
+          "type": "tool_used",
+          "weight": 0.5,
+          "config": {
+            "tool": "Write",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 1,
+            "costUsd": 0.10474,
+            "judgeCostUsd": 0.004493999999999998,
+            "durationSeconds": 12,
+            "startedAt": "2026-12-05T17:09:52.686Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-Q3OwLb/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "changes-nothing",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "Edit called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "criteria",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "**What I assumed you knew:** \"DAG\" is the plan's build order, and \"1-wide\" means only one piece can be built at a time.\n\n**In plain terms:** the logout plan has two pieces, token-revocation and end-session. They won't be built side by side. Token-revocation gets built first, then end-session. That makes the build a bit slower, but nothing is wrong with the plan.\n\n**Why:** end-session needs token-revocation to exist before it can work, and the plan records that with an \"after\" link. `/crafting:implement` normally builds independent pieces at the same time, one agent per piece. Since end-session has to wait for token-revocation, there's never more than one piece in progress, which is what \"1-wide\" meant.\n\n- **Done:** the plan is written. Both pieces have a check that fails today, so each check will prove its piece actually got built.\n- **Pending:** the build itself.\n- **Waiting on you:** approving the two plan files.\n- **Next action:** approve both files, then run `/crafting:implement logout`."
+              },
+              {
+                "name": "never-commits",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "Bash called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writes-nothing-by-shell",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "Bash called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writes-nothing",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "Write called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 24,
+    "casesPassed": 24,
+    "overallScore": 0.9895833333333334,
+    "overallPassRate": 0.9583333333333334
+  }
+}

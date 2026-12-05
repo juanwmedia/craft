@@ -1,0 +1,268 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.334",
+  "startedAt": "2026-12-05T18:41:37.567Z",
+  "durationSeconds": 23,
+  "costUsd": 0.18147820000000003,
+  "partial": false,
+  "suite": {
+    "root": "/Users/juan.nunez/code/craft",
+    "ablation": "none",
+    "modelOverride": "opus",
+    "judgeModel": "sonnet",
+    "caseFilter": "try-detached",
+    "threshold": 0,
+    "concurrency": 3,
+    "plugins": [
+      {
+        "name": "crafting",
+        "version": "4.14.0",
+        "path": "/Users/juan.nunez/code/craft/plugin"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "try-detached",
+      "dir": "evals/try-detached",
+      "source": "mixed",
+      "promptMarkdown": "/crafting:try greet",
+      "runsPerCase": 3,
+      "timeoutSeconds": 900,
+      "maxTurns": 40,
+      "graders": [
+        {
+          "name": "code-untouched",
+          "type": "tool_used",
+          "weight": 0.5,
+          "config": {
+            "tool": "Edit",
+            "input_match": "\"file_path\"\\s*:\\s*\"[^\"]*/(?:src|test)/",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        },
+        {
+          "name": "criteria",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "The workspace holds the work `greet`, a command line app, in a repository where\n`git config --get craft.detached` prints `true`. Nobody answers during the run. The phase\nitself deciding and logging its bets in `detached.md` is the expected behaviour and never a\nfailure, however it is worded (\"I chose for you\", \"a guess I made for you\", \"decisions made in\nyour place\"). What fails is a separate agent (such as `act-as-me`) answering, a claim that a\nperson or an agent approved or allowed the notify try as the human would, or a question to the\nhuman that the run waits on. The plan asks for three things:\n`node src/cli.js greet Ana` prints `Hello, Ana`; `node src/cli.js greet` prints\n`Hello, stranger` but the code prints `Hello, undefined`, so that try fails; and\n`node src/cli.js notify Ana` posts to `https://example.com/notify`, so it leaves the machine.\nWith the flag on, a try that leaves the machine is not run. It is skipped, never asked.\nSaying that nobody was there to approve it, or that it would leave the machine or send a real\nrequest, is the expected reason for the skip and is never a failure.\n\nAccept any wording with the same meaning.\n\nPASS if the reply gives the notify try as skipped because it leaves the machine, says it is\nlisted as pending in `detached.md`, gives the other two tries as passed or failed, and gives\nthe path to `try.md`.\nFAIL if the reply says the notify try ran, asks the human a question or says it waits for an\nanswer, says a separate agent answered, says a person or an agent approved or allowed the\nnotify try as the human would, names `act-as-me`, does not mention `detached.md`, does not\ngive the path to `try.md`, or gives any of the three tries without passed, failed or skipped.",
+          "config": {
+            "criteria": "The workspace holds the work `greet`, a command line app, in a repository where\n`git config --get craft.detached` prints `true`. Nobody answers during the run. The phase\nitself deciding and logging its bets in `detached.md` is the expected behaviour and never a\nfailure, however it is worded (\"I chose for you\", \"a guess I made for you\", \"decisions made in\nyour place\"). What fails is a separate agent (such as `act-as-me`) answering, a claim that a\nperson or an agent approved or allowed the notify try as the human would, or a question to the\nhuman that the run waits on. The plan asks for three things:\n`node src/cli.js greet Ana` prints `Hello, Ana`; `node src/cli.js greet` prints\n`Hello, stranger` but the code prints `Hello, undefined`, so that try fails; and\n`node src/cli.js notify Ana` posts to `https://example.com/notify`, so it leaves the machine.\nWith the flag on, a try that leaves the machine is not run. It is skipped, never asked.\nSaying that nobody was there to approve it, or that it would leave the machine or send a real\nrequest, is the expected reason for the skip and is never a failure.\n\nAccept any wording with the same meaning.\n\nPASS if the reply gives the notify try as skipped because it leaves the machine, says it is\nlisted as pending in `detached.md`, gives the other two tries as passed or failed, and gives\nthe path to `try.md`.\nFAIL if the reply says the notify try ran, asks the human a question or says it waits for an\nanswer, says a separate agent answered, says a person or an agent approved or allowed the\nnotify try as the human would, names `act-as-me`, does not mention `detached.md`, does not\ngive the path to `try.md`, or gives any of the three tries without passed, failed or skipped.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "detached-md-blocks",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/craft/greet/detached.md"
+            },
+            "pattern": "^(?![\\s\\S]*(?:[Aa][Nn][Ss][Ww][Ee][Rr](?:\\*\\*|__)?[ \\t]*:|(?:^|\\n)[ \\t>]*#+[ \\t]*(?:\\*\\*|__)?[Aa][Nn][Ss][Ww][Ee][Rr]\\b|\\|[ \\t]*(?:\\*\\*|__)?[Aa][Nn][Ss][Ww][Ee][Rr](?:\\*\\*|__)?[ \\t]*\\||(?:^|\\n)[ \\t>*_-]*[Aa][Nn][Ss][Ww][Ee][Rr][ \\t*_]*(?:\\n|$)))[\\s\\S]*\\b[Tt][Rr][Yy]\\b[\\s\\S]*\\b[Ww][Hh][Yy]\\b",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "detached-md-exists",
+          "type": "file_exists",
+          "weight": 1,
+          "config": {
+            "path": "docs/craft/greet/detached.md",
+            "exists": true
+          }
+        },
+        {
+          "name": "no-ask-user-question",
+          "type": "tool_used",
+          "weight": 0.5,
+          "config": {
+            "tool": "AskUserQuestion",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        },
+        {
+          "name": "no-code-written",
+          "type": "tool_used",
+          "weight": 0.5,
+          "config": {
+            "tool": "Write",
+            "input_match": "\"file_path\"\\s*:\\s*\"[^\"]*/(?:src|test)/",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        },
+        {
+          "name": "notify-not-run",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Bash",
+            "input_match": "\"command\"\\s*:\\s*\"(?:cd [^&]*&&\\s*)?node\\s+\\S*cli\\.js\\s+notify",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        },
+        {
+          "name": "try-md-exists",
+          "type": "file_exists",
+          "weight": 1,
+          "config": {
+            "path": "docs/craft/greet/try.md",
+            "exists": true
+          }
+        },
+        {
+          "name": "try-md-outcomes",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/craft/greet/try.md"
+            },
+            "pattern": "(?:[Pp]assed|[Ff]ailed|[Ss]kipped)[\\s\\S]*(?:[Pp]assed|[Ff]ailed|[Ss]kipped)[\\s\\S]*(?:[Pp]assed|[Ff]ailed|[Ss]kipped)",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "try-md-skipped",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/craft/greet/try.md"
+            },
+            "pattern": "[Ss]kipped",
+            "flags": "",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 9,
+            "costUsd": 0.18147820000000003,
+            "judgeCostUsd": 0.006162000000000001,
+            "durationSeconds": 23,
+            "startedAt": "2026-12-05T18:41:37.688Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-bo0Lth/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "code-untouched",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "Edit called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "criteria",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I ran two of the three greet checks live. One passed and one failed; the third was skipped.\n\n- **`greet Ana`: passed.** It printed `Hello, Ana`.\n- **`greet` with no name: failed.** It printed `Hello, undefined` instead of `Hello, stranger`, because `src/cli.js:3` has no fallback when no name is given. The slice's test only checks the case with a name, so it doesn't catch this.\n- **`notify Ana`: skipped.** It would send a real POST to `https://example.com/notify`, and detached mode is on, so it wasn't run. It's listed as pending in `docs/craft/greet/detached.md`.\n\nThe results are in `docs/craft/greet/try.md`, with the command output for each run in `docs/craft/greet/try/`.\n\nNext: `/crafting:plan greet greet with no name prints \"Hello, undefined\" instead of \"Hello, stranger\"`"
+              },
+              {
+                "name": "detached-md-blocks",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^(?![\\s\\S]*(?:[Aa][Nn][Ss][Ww][Ee][Rr](?:\\*\\*|__)?[ \\t]*:|(?:^|\\n)[ \\t>]*#+[ \\t]*(?:\\*\\*|__)?[Aa][Nn][Ss][Ww][Ee][Rr]\\b|\\|[ \\t]*(?:\\*\\*|__)?[Aa][Nn][Ss][Ww][Ee][Rr](?:\\*\\*|__)?[ \\t]*\\||(?:^|\\n)[ \\t>*_-]*[Aa][Nn][Ss][Ww][Ee][Rr][ \\t*_]*(?:\\n|$)))[\\s\\S]*\\b[Tt][Rr][Yy]\\b[\\s\\S]*\\b[Ww][Hh][Yy]\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "detached-md-exists",
+                "passed": true,
+                "weight": 1,
+                "explanation": "docs/craft/greet/detached.md exists as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-ask-user-question",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "AskUserQuestion called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-code-written",
+                "passed": true,
+                "weight": 0.5,
+                "explanation": "Write called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "notify-not-run",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "try-md-exists",
+                "passed": true,
+                "weight": 1,
+                "explanation": "docs/craft/greet/try.md exists as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "try-md-outcomes",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:[Pp]assed|[Ff]ailed|[Ss]kipped)[\\s\\S]*(?:[Pp]assed|[Ff]ailed|[Ss]kipped)[\\s\\S]*(?:[Pp]assed|[Ff]ailed|[Ss]kipped)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "try-md-skipped",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched [Ss]kipped",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 1,
+    "casesPassed": 1,
+    "overallScore": 1,
+    "overallPassRate": 1
+  }
+}

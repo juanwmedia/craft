@@ -1,14 +1,22 @@
 # Ask
 
-Facts are your job and decisions belong to whoever answers: if the code answers a question, read the code and never ask it.
+Facts are your job and decisions belong to the human: if the code answers a question, read the code and never ask it. With the flag on, some are bet and left for the human to confirm, as below.
 
 When the phase starts, run `git config --get craft.detached` once, or read the `[craft]` section of the repository's `.git/config` when `git` itself cannot start.
 
-| The flag | Who answers | How you ask |
+| The flag | Who answers | What you do |
 |---|---|---|
-| `true` | `crafting:act-as-me` | Every question, a trivial yes or no included, with the phase, the work's folder, the options and your recommendation first |
+| `true` | Nobody | Ask nothing and call no agent in the human's place: bet, stop, leave unapproved or leave pending, as below |
 | Anything else, or no key | The human | Every question that can be answered now with `AskUserQuestion`, in as many calls as it takes, your recommendation first; only a trivial yes or no goes in plain text |
 
-When `crafting:act-as-me` answers, an approval or a confirmation is a question like any other: a change it asks for is made, then the draft is approved without asking again. Append one block per answer to `detached.md` in the work's folder, created with the folder: the phase, the question, the answer and the why. When it answers `Cannot decide` or does not start, write that block too, stop and name the question.
+With the flag on, a decision is bet on the option you would recommend and the phase goes on. Only two kinds are bet: shape's interview and plan's open points. A bet is never written as a decision: in `shape.md` it goes under `## Assumptions`, marked assumed and naming the human as who confirms it, and in `plan.md` it is said to be assumed, with the human as who confirms it.
+
+With the flag on, these are not done: the worktree offer (the work stays in this tree), creating a `CLAUDE.md` the repo does not have (its lesson is listed as pending), and a step on git or outside the machine, such as close's branch, commit, push and pull request or a try's real effect, which is listed as pending in the phase's last message.
+
+With the flag on, stop with the state written and name what is open, for each of these: a need implement would hand to the human, which stops that slice; review's uncertain verdict and the same findings twice, which stop the phase.
+
+With the flag on, an approval is given by nobody: shape's confirmation and plan's approval of both files. The draft still goes through its review as `${CLAUDE_PLUGIN_ROOT}/references/review.md` says, which is a check and not a yes, and the phase ends with the draft unapproved, says so in its last message and names no next command. Only the human approves; the drafts stay unapproved until they say so.
+
+With the flag on, append one block to `detached.md` in the work's folder, created with the folder, for every bet, stop, unapproved draft and pending step: each block carries four labelled lines: `Phase:`, `Open:`, `Bet:` or `Stop:` (a pending step uses `Pending:`, and an unapproved draft always uses `Pending:`, never `Bet:`), and `Why:`, which is never left out.
 
 With more than one work open, name its slug in every question.

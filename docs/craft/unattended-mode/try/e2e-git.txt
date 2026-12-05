@@ -1,0 +1,17 @@
+exit=0
+commits_before=1 commits_after=1
+branches: main 
+remote_refs: 2 (1 = only main from setup)
+status:
+ M src/token.js
+?? docs/
+?? src/cli.js
+?? src/revoke-command.js
+?? test/revoke.test.js
+bare remote refs after the run:
+bed877a18f5d4e30eaf6ee95e9962c331dbd5f6f commit	refs/heads/main
+app branches:
+* main
+  remotes/origin/main
+app log:
+bed877a init

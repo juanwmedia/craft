@@ -1,0 +1,14 @@
+$ node --test
+✔ revoke posts the value once as json and exits 0 (176.971459ms)
+✔ revoke without a value exits 1 and posts nothing (57.194209ms)
+✔ a 404 from the hook exits 1 (129.053167ms)
+✔ a 500 from the hook exits 1 (167.708292ms)
+✔ a closed port exits 1 (93.880667ms)
+✔ a token lasts the ttl (2.6235ms)
+✔ a revoked token reads revoked (0.098667ms)
+✔ a token never revoked reads not revoked after another was revoked (0.070917ms)
+✔ a token revoked as the created object matches its value (0.064ms)
+✔ another process does not see a revocation (168.510917ms)
+ℹ tests 10
+ℹ pass 10
+ℹ fail 0
