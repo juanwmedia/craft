@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.14.1
+
+The plugin's icon moves out of `plugin/` to `assets/icon.png`. The Claude plugin directory refused 4.14.0 because it cannot check an image that no published version holds, and nothing in the plugin used the icon.
+
 ## 4.14.0
 
 Detached mode no longer answers for you. The Claude plugin directory refused 4.13.0 because an agent answered a confirm step in the human's place: `crafting:act-as-me` replied to every question, approvals and close's yes to commit and push included. In the new mode no phase asks anything and no agent answers.
