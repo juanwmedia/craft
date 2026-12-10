@@ -1,5 +1,18 @@
 # Changelog
 
+## 4.15.0
+
+The Claude plugin directory refused 4.14.1 because the plugin's text named commands, files of agent instructions and install steps. The plugin now says what to do in words, and the install steps moved to the repository's README. Craft also works in a cloud session (Claude Code on the web, a cloud routine, a project thread), where the container is thrown away when the session ends and the next one starts from a fresh clone; outside one everything runs as before.
+
+- The plugin's text names no shell command, no git option and no agent instructions file: review, ask, close, detached and test-my-knowledge say in words what git does and what they read, and lessons go to the repo's own instructions file for agents, whatever its name.
+- The install, update and 3.7 pin commands moved from `plugin/README.md` to the repository's `README.md`, which the directory does not check.
+- Shape, plan, implement and try end, in a cloud session, by asking once to commit and push what they wrote to the current branch: the work's folder, and for implement the files its slices changed. The commit message starts with `<phase>(<slug>): `.
+- A slug with no folder in the tree is looked for in the remote's branches, and the branch that holds it is merged into the current one.
+- Close takes as changed, in a cloud session, what is uncommitted plus what the commits since its last `close(<slug>): ` commit changed. It is still the only step that opens a pull request.
+- Close no longer names a branch after the slug. It commits on the current branch, and on the main branch or `develop` it creates one named as the session names its branches, since a cloud session may only push to the branch it was given.
+- Questions go through the session's own tool for asking the human, `AskUserQuestion` where it exists, and otherwise the way the session reaches the human, since a project thread has no `AskUserQuestion`.
+- The new reference `references/cloud.md` holds all of it.
+
 ## 4.14.1
 
 The plugin's icon moves out of `plugin/` to `assets/icon.png`. The Claude plugin directory refused 4.14.0 because it cannot check an image that no published version holds, and nothing in the plugin used the icon.

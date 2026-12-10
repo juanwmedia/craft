@@ -18,9 +18,9 @@ Each piece of work has a slug, the same word in every command, and everything wr
 
 1. `/crafting:shape <idea>` settles with you what we are building, and writes `shape.md`.
 2. `/crafting:plan <slug>` splits it into slices that never share a file, each with a check, and writes `plan.md` and `slices.md` for you to approve.
-3. `/crafting:implement <slug>` gives each slice its own agent, runs the check itself, and retries with a fresh agent while each try fails differently. Then it reviews the whole change. It never commits.
+3. `/crafting:implement <slug>` gives each slice its own agent, runs the check itself, and retries with a fresh agent while each try fails differently. Then it reviews the whole change. It commits only in a cloud session, and only once you say yes.
 4. `/crafting:try <slug>` tries live, in the running app, what the work must do, and writes what it saw to `try.md`, with screenshots when a browser can save them. It never changes code.
-5. `/crafting:close <slug>` updates the documents to match what was built, keeps the few lessons the code cannot tell, and asks you once before it commits, pushes and opens the pull request. Nothing else commits.
+5. `/crafting:close <slug>` updates the documents to match what was built, keeps the few lessons the code cannot tell, and asks you once before it commits, pushes and opens the pull request. Outside a cloud session nothing else commits.
 
 Every command is idempotent: run it again and it only works on what changed or is still missing. A slice whose check already passes is left alone, and close with nothing new says so and stops.
 
@@ -36,21 +36,11 @@ Before you approve, `/crafting:test-my-knowledge` asks you up to three questions
 
 When shape or plan starts new work in a tree with uncommitted changes, it offers to move it to its own worktree.
 
+In a cloud session (Claude Code on the web, a cloud routine, a project thread) the container goes away with the session, so every phase asks once to commit and push what it wrote to the current branch, and a later session that does not see a work's folder looks for it in the remote's branches and merges it in. Close then reconciles everything since its last commit.
+
 ## Install
 
-```bash
-/plugin marketplace add juanwmedia/craft
-/plugin install crafting@craft
-```
-
-Until 4.11 the plugin was named `craft` and its commands started with `/craft:`. The installed `craft` no longer updates: remove it with `claude plugin uninstall craft@craft` and install `crafting@craft`. The marketplace, the repository and the `docs/craft/` folder keep their names.
-
-To update by hand, run these and then `/reload-plugins` in the open session:
-
-```bash
-claude plugin marketplace update craft
-claude plugin update crafting@craft
-```
+Install it from the Claude plugin directory, or from the `craft` marketplace as the repository's own README says.
 
 ## Extending it
 
@@ -64,10 +54,4 @@ Craft 4 is a rewrite, not an update. Craft has evolved as my place in the loop w
 
 Craft 4 keeps what paid off (shaping before specifying, fresh-context reviews, every claim checked against the code). You spend your time in shape and plan, and the build runs on its own.
 
-Your 3.x files stay in `docs/craft/` as they are; Craft 4 does not read them. To stay on 3.7, pin the marketplace to its tag:
-
-```bash
-claude plugin marketplace remove craft
-claude plugin marketplace add juanwmedia/craft@v3.7.0
-claude plugin install craft@craft
-```
+Your 3.x files stay in `docs/craft/` as they are; Craft 4 does not read them. The repository's README says how to stay on 3.7.

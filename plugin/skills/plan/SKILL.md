@@ -29,4 +29,6 @@ Write both, then review them as `${CLAUDE_PLUGIN_ROOT}/references/review.md` say
 
 `slices.md` holds the slices as `${CLAUDE_PLUGIN_ROOT}/references/slice.md` says. Every file a slice names exists in the repo or is one that slice creates.
 
+In a cloud session, keep what the phase wrote as `${CLAUDE_PLUGIN_ROOT}/references/cloud.md` says before its last message.
+
 Then ask the human to approve both, as `${CLAUDE_PLUGIN_ROOT}/references/ask.md` says, naming their paths. A change asked for goes into both and through review again. With the flag on, nobody approves: once the review is clean, `detached.md` says both are not approved by a human, as `${CLAUDE_PLUGIN_ROOT}/references/ask.md` says, and the phase ends with both files unapproved, stopping early only when it cannot bet. With the flag off, end by naming both paths and the next command, `/crafting:implement <slug>`. With the flag on, end by naming both paths and `detached.md`, saying neither is approved by a human, and naming no next command.

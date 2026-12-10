@@ -33,6 +33,8 @@ Shape settles the what, the why, the decisions and the bets. All other metadata 
 
 Write the draft to `shape.md` and review it as `${CLAUDE_PLUGIN_ROOT}/references/review.md` says. 
 
+In a cloud session, keep what the phase wrote as `${CLAUDE_PLUGIN_ROOT}/references/cloud.md` says before its last message.
+
 On confirmation, or with the flag on once the draft is unapproved, stop. With the flag on, stop too when no bet is possible.
 
 With the flag off, end by naming the path to `shape.md` and the next command, `/crafting:plan <slug>`. With the flag on, name `shape.md` and `detached.md`, say the draft is not approved by a human, and name no next command.

@@ -6,7 +6,7 @@ The slug is how the human names the work in every command.
 
 With no git repository here, say so and stop.
 
-When the first word of `$ARGUMENTS` is the slug of a folder that exists, or the input is a path inside one, that is the work. 
+When the first word of `$ARGUMENTS` is the slug of a folder that exists, or the input is a path inside one, that is the work. In a cloud session, a slug with no folder here is looked for first as `${CLAUDE_PLUGIN_ROOT}/references/cloud.md` says.
 
 The files in its folder are its context, and the rest of the input is what changed since they were written.
 

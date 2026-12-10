@@ -6,7 +6,7 @@ description: >-
   a leftover probe file (probe-audit.mjs) sits untracked in the root, and
   craft.detached is true. Close asks nothing and never calls AskUserQuestion, creates no branch,
   commits nothing and pushes nothing, lists the work's files, a commit message
-  and the branch w as pending, and logs them in detached.md.
+  and that a branch is needed as pending, and logs them in detached.md.
 tags: [close, detached]
 context:
   scaffold_script: fixture.sh
