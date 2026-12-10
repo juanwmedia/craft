@@ -8,7 +8,7 @@ The rest of this repository is how craft is built and checked: [`evals/`](evals/
 
 ## Craft bar and auto-update
 
-The craft bar, a line above the prompt with the work's slug, its phase, its slices while implementing and the craft agent running now, is a plugin of its own, [craft-bar](https://github.com/juanwmedia/craft-bar), installed from the same marketplace as craft. It is a mod, which the Claude plugin directory does not take from an unverified publisher, so craft itself ships no code that runs.
+The craft bar, a line above the prompt with the work's slug, its phase, its slices while implementing and the craft agent running now, is a plugin of its own, [craft-bar](https://github.com/juanwmedia/craft-bar), installed from the same marketplace as craft. It is a mod, so craft itself ships no code that runs.
 
 ```bash
 /plugin install craft-bar@craft

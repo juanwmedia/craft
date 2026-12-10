@@ -2,10 +2,10 @@
 
 ## 4.15.0
 
-The Claude plugin directory refused 4.14.1 because the plugin's text named commands, files of agent instructions and install steps. The plugin now says what to do in words, and the install steps moved to the repository's README. Craft also works in a cloud session (Claude Code on the web, a cloud routine, a project thread), where the container is thrown away when the session ends and the next one starts from a fresh clone; outside one everything runs as before.
+The plugin's text says what to do in words, with no shell command, git option or agent instructions file, and the install steps moved to the repository's README. Craft also works in a cloud session (Claude Code on the web, a cloud routine, a project thread), where the container is thrown away when the session ends and the next one starts from a fresh clone; outside one everything runs as before.
 
 - The plugin's text names no shell command, no git option and no agent instructions file: review, ask, close, detached and test-my-knowledge say in words what git does and what they read, and lessons go to the repo's own instructions file for agents, whatever its name.
-- The install, update and 3.7 pin commands moved from `plugin/README.md` to the repository's `README.md`, which the directory does not check.
+- The install, update and 3.7 pin commands moved from `plugin/README.md` to the repository's `README.md`.
 - Shape, plan, implement and try end, in a cloud session, by asking once to commit and push what they wrote to the current branch: the work's folder, and for implement the files its slices changed. The commit message starts with `<phase>(<slug>): `.
 - A slug with no folder in the tree is looked for in the remote's branches, and the branch that holds it is merged into the current one.
 - Close takes as changed, in a cloud session, what is uncommitted plus what the commits since its last `close(<slug>): ` commit changed. It is still the only step that opens a pull request.
@@ -15,11 +15,11 @@ The Claude plugin directory refused 4.14.1 because the plugin's text named comma
 
 ## 4.14.1
 
-The plugin's icon moves out of `plugin/` to `assets/icon.png`. The Claude plugin directory refused 4.14.0 because it cannot check an image that no published version holds, and nothing in the plugin used the icon.
+The plugin's icon moves out of `plugin/` to `assets/icon.png`. Nothing in the plugin used it.
 
 ## 4.14.0
 
-Detached mode no longer answers for you. The Claude plugin directory refused 4.13.0 because an agent answered a confirm step in the human's place: `crafting:act-as-me` replied to every question, approvals and close's yes to commit and push included. In the new mode no phase asks anything and no agent answers.
+Detached mode no longer answers for you. Before, `crafting:act-as-me` replied to every question in the human's place, approvals and close's yes to commit and push included. In the new mode no phase asks anything and no agent answers.
 
 - A decision in shape's interview or plan's open points is bet on the option the phase would recommend, and recorded as an assumption that the human confirms. The worktree offer and a new `CLAUDE.md` are not done.
 - Some things are not bet but stopped, with the state written: a need implement would hand to the human, which stops that slice (it is not built and nothing that waits for it starts), and review's uncertain verdict or the same findings twice, which stop the phase.
@@ -46,23 +46,23 @@ Detached mode no longer answers for you. The Claude plugin directory refused 4.1
 
 ## 4.12.0
 
-The plugin is now named `crafting`, so every command starts with `/crafting:` (`/crafting:shape`, `/crafting:plan`) and every agent with `crafting:`. The Claude plugin directory already lists a connector named `craft`, and only its owner can publish under that name. The project is still Craft: the repository, the marketplace, the `docs/craft/` folder and the `craft.detached` flag keep their names. The installed `craft` no longer updates. Remove it with `claude plugin uninstall craft@craft` and install `crafting@craft`; craft-bar 1.1.0 reads the new prefix.
+The plugin is now named `crafting`, so every command starts with `/crafting:` (`/crafting:shape`, `/crafting:plan`) and every agent with `crafting:`. The name `craft` is taken in the Claude plugin directory. The project is still Craft: the repository, the marketplace, the `docs/craft/` folder and the `craft.detached` flag keep their names. The installed `craft` no longer updates. Remove it with `claude plugin uninstall craft@craft` and install `crafting@craft`; craft-bar 1.1.0 reads the new prefix.
 
 ## 4.11.1
 
-- The evaluate agent no longer declares `background: true`. The Claude plugin directory refuses that key from a publisher that is not a Verified organization. The review reference now tells the caller to run the agent in the background, so the conversation stays free while a draft is audited, as before.
+- The evaluate agent no longer declares `background: true`. The review reference now tells the caller to run the agent in the background, so the conversation stays free while a draft is audited, as before.
 
 ## 4.11.0
 
-The plugin moves to `plugin/`, and an install copies only that folder: the skills, the agents, the references and the README. The Claude plugin directory refused 4.10.1 because the eval suite sat in the folder it reads, and it takes scripts and typed frontmatter only from Verified organizations. The evals, the docs and the changelog stay in the repository, outside the plugin. Updating needs nothing new: `claude plugin marketplace update craft`, then `claude plugin update craft@craft`.
+The plugin moves to `plugin/`, and an install copies only that folder: the skills, the agents, the references and the README. The evals, the docs and the changelog stay in the repository, outside the plugin. Updating needs nothing new: `claude plugin marketplace update craft`, then `claude plugin update craft@craft`.
 
 ## 4.10.1
 
-- No eval fixture reads a key or a token from the environment. The Claude plugin directory held 4.10.0 because the sample app two plan fixtures build read its key from the environment, and one check in `docs/craft/detached/slices.md` read the working directory from a variable. The sample app now takes its key from its own settings module. No skill, agent or reference changes.
+- No eval fixture reads a key or a token from the environment: the sample app two plan fixtures build read its key from there, and one check in `docs/craft/detached/slices.md` read the working directory from a variable. The sample app now takes its key from its own settings module. No skill, agent or reference changes.
 
 ## 4.10.0
 
-The craft bar leaves this plugin and becomes [craft-bar](https://github.com/juanwmedia/craft-bar), installed from the same marketplace with `/plugin install craft-bar@craft`. The Claude plugin directory accepts mods only from Verified organizations, so craft ships no mod and the directory can list it. Updating craft alone removes the bar until craft-bar is installed; `/craft:bar` is now `/craft-bar:bar`.
+The craft bar leaves this plugin and becomes [craft-bar](https://github.com/juanwmedia/craft-bar), installed from the same marketplace with `/plugin install craft-bar@craft`. Craft itself ships no mod. Updating craft alone removes the bar until craft-bar is installed; `/craft:bar` is now `/craft-bar:bar`.
 
 ## 4.9.2
 
