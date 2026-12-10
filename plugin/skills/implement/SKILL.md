@@ -38,8 +38,6 @@ When every slice is built and this run changed something, review the change as `
 
 When a round of fixes ends, run every check again: a built slice that now fails goes back to the table.
 
-In a cloud session, keep what the phase wrote as `${CLAUDE_PLUGIN_ROOT}/references/cloud.md` says before its last message.
-
 End with one line per slice (built, at a wall and why, or stopped and the file it needed), marking the ones added this run, and what the review hands to the human. With the flag on, name `detached.md` and what it holds: every bet and every stop. When every slice is built, name the next command, `/crafting:try <slug>`, or `/crafting:close <slug>` to skip it.
 
 Never offer to commit.

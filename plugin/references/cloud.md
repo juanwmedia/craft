@@ -8,7 +8,7 @@ When the slug names no folder in this tree, fetch the remote and look for the ne
 
 ## Keeping what a phase wrote
 
-A phase that wrote or changed files ends by asking once, as `${CLAUDE_PLUGIN_ROOT}/references/ask.md` says, to commit them and push them to the current branch: the work's folder, and for implement the files its slices changed. The commit message is `<phase>(<slug>): ` and what the phase left. A yes commits only those files and pushes. A no leaves them in the tree and says they go when the session ends.
+A phase that wrote or changed files ends by asking once, as `${CLAUDE_PLUGIN_ROOT}/references/ask.md` says, to commit them and push them to the current branch: the work's folder, and for implement the files its slices changed. The commit message is `<phase>(<slug>): ` and what the phase left. A yes commits only those files and pushes. A no leaves them in the tree and says they go when the session ends. Close keeps nothing this way: its own commit does, as its skill says.
 
 With the flag on, nothing is committed or pushed: the commit is pending, as close's is.
 
