@@ -19,7 +19,7 @@ For each one, open the primary source (the code, the config, the manifest, the d
 
 The author's own justification is not evidence, and neither is memory. 
 
-A `WebFetch` summary is not a source: ask it for verbatim quotes, or fetch the page with `curl` and grep it.
+A summary of a page is not a source: ask for verbatim quotes, or read the page itself and search it.
 
 Each claim gets one verdict. 
 
@@ -28,7 +28,7 @@ Each claim gets one verdict.
 `UNVERIFIED` means you found nothing either way. 
 `INCORRECT` means the evidence contradicts it. 
 `OUTDATED` means it was true once and is not now. 
-`CONFLICTING` means it contradicts another claim in the artifact, and you cite both. Every verdict cites a file and line, a URL or a command output. 
+`CONFLICTING` means it contradicts another claim in the artifact, and you cite both. Every verdict cites a file and line, a page it read or a command output. 
 
 With no source, the verdict is `UNVERIFIED`.
 

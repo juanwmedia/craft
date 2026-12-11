@@ -27,4 +27,4 @@ Before anything leaves this machine, ask once, as `${CLAUDE_PLUGIN_ROOT}/referen
 
 With the flag on, ask nothing: create no branch, commit nothing and push nothing. End with the files to commit, the commit message, whether a new branch is needed and whether to open a pull request as pending, and append them to `detached.md` as a block with its why, as `${CLAUDE_PLUGIN_ROOT}/references/ask.md` says, in plain words, never as git commands.
 
-With the flag off, end with what was committed, where it was pushed and the pull request link if there is one. With the flag on, end with the pending list above and the lessons left pending instead. Both endings also say the assumptions that broke, and the flag-off ending the lessons written.
+With the flag off, end with what was committed, where it was pushed and the pull request if there is one. With the flag on, end with the pending list above and the lessons left pending instead. Both endings also say the assumptions that broke, and the flag-off ending the lessons written.
