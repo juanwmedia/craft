@@ -5,7 +5,7 @@ argument-hint: <slug>
 disable-model-invocation: false
 ---
 
-Close answers whether the work's documents still match what was built. It is the only step that opens a pull request, and outside a cloud session the only one that commits or pushes. It runs again every time the work changes.
+Close answers whether the work's documents still match what was built. It is the only step that opens a PR, and outside a cloud session the only one that commits or pushes. It runs again every time the work changes.
 
 Its input is what the human typed after the command, read as `${CLAUDE_PLUGIN_ROOT}/references/work.md` says. Its slices are in the work's `slices.md`, as `${CLAUDE_PLUGIN_ROOT}/references/slice.md` says.
 
@@ -23,8 +23,8 @@ Review every document that changed as `${CLAUDE_PLUGIN_ROOT}/references/review.m
 
 A lesson is what a model could not infer by itself, from an assumption that broke or a slice added while building. Write each one worth keeping in the repo's own instructions file for agents, in the style it already has. With none, ask whether to create one, as `${CLAUDE_PLUGIN_ROOT}/references/ask.md` says. With the flag on, no lesson is written and no file is created, an existing instructions file included, and each is listed as pending in the ending and in `detached.md`.
 
-Before anything leaves this machine, ask once, as `${CLAUDE_PLUGIN_ROOT}/references/ask.md` says: the files to commit (the work's files, plus where a lesson went), the commit message (what changed and why), the branch, which is the current one unless that is the main branch or `develop`, where a new one is created and named as this session names its branches (the answer may name it), and whether to open a pull request when the branch has none. A yes creates the branch if one is needed, commits only those files, pushes (which updates the branch's pull request if it has one) and opens the pull request if asked.
+Before anything leaves this machine, ask once, as `${CLAUDE_PLUGIN_ROOT}/references/ask.md` says: the files to commit (the work's files, plus where a lesson went), the commit message (what changed and why), the branch, which is the current one unless that is the main branch or `develop`, where a new one is created and named as this session names its branches (the answer may name it), and whether to open a PR when the branch has none. A yes creates the branch if one is needed, commits only those files, pushes (which updates the branch's PR if it has one) and opens the PR if asked.
 
-With the flag on, ask nothing: create no branch, commit nothing and push nothing. End with the files to commit, the commit message, whether a new branch is needed and whether to open a pull request as pending, and append them to `detached.md` as a block with its why, as `${CLAUDE_PLUGIN_ROOT}/references/ask.md` says, in plain words, never as git commands.
+With the flag on, ask nothing: create no branch, commit nothing and push nothing. End with the files to commit, the commit message, whether a new branch is needed and whether to open a PR as pending, and append them to `detached.md` as a block with its why, as `${CLAUDE_PLUGIN_ROOT}/references/ask.md` says, in plain words, never as git commands.
 
-With the flag off, end with what was committed, where it was pushed and the pull request if there is one. With the flag on, end with the pending list above and the lessons left pending instead. Both endings also say the assumptions that broke, and the flag-off ending the lessons written.
+With the flag off, end with what was committed, where it was pushed and the PR if there is one. With the flag on, end with the pending list above and the lessons left pending instead. Both endings also say the assumptions that broke, and the flag-off ending the lessons written.

@@ -20,7 +20,7 @@ Each piece of work has a slug, the same word in every command, and everything wr
 2. `/crafting:plan <slug>` splits it into slices that never share a file, each with a check, and writes `plan.md` and `slices.md` for you to approve.
 3. `/crafting:implement <slug>` gives each slice its own agent, runs the check itself, and retries with a fresh agent while each try fails differently. Then it reviews the whole change. It commits only in a cloud session, and only once you say yes.
 4. `/crafting:try <slug>` tries live, in the running app, what the work must do, and writes what it saw to `try.md`, with screenshots when a browser can save them. It never changes code.
-5. `/crafting:close <slug>` updates the documents to match what was built, keeps the few lessons the code cannot tell, and asks you once before it commits, pushes and opens the pull request. Outside a cloud session nothing else commits.
+5. `/crafting:close <slug>` updates the documents to match what was built, keeps the few lessons the code cannot tell, and asks you once before it commits, pushes and opens the PR. Outside a cloud session nothing else commits.
 
 Every command is idempotent: run it again and it only works on what changed or is still missing. A slice whose check already passes is left alone, and close with nothing new says so and stops.
 

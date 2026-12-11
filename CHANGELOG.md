@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.15.3
+
+The plugin's text says PR where it said pull request.
+
 ## 4.15.2
 
 - Evidence is cited as a file and line, in words.
