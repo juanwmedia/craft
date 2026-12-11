@@ -5,6 +5,8 @@
 - Evidence is cited as a file and line, in words.
 - `plugin.json` keeps only the fields Claude Code reads: `documentationUrl` and `supportUrl` are gone.
 - The marketplace and the README no longer list craft-bar.
+- Skills take their input as what the human typed after the command, with no variable in their text.
+- Cloud and worktree say in words how the repository is copied and updated, and which ignored files a new tree needs.
 
 ## 4.15.1
 
