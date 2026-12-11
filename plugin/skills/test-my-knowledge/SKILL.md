@@ -12,6 +12,6 @@ Read its `shape.md`, its `slices.md` and the uncommitted diff. Untracked files, 
 
 Ask at most three questions, one per turn, in free text, never with `AskUserQuestion`: the human's own words are what is tested. Domain and responsibilities first (what it touches, what it breaks, how it works, what follows); code only once the domain is understood. A question may carry a whiteboard: a text drawing with blanks to fill.
 
-After each answer, say what was right and what was wrong, each point with `file:line`. Never accept an answer the work contradicts, nor soften a wrong one into partly right.
+After each answer, say what was right and what was wrong, each point with file and line. Never accept an answer the work contradicts, nor soften a wrong one into partly right.
 
 End with two short lists: what the human understands, and what escapes them. Whether to approve is theirs.

@@ -6,13 +6,7 @@ The plugin lives in [`plugin/`](plugin/), and [its README](plugin/README.md) say
 
 The rest of this repository is how craft is built and checked: [`evals/`](evals/) holds the eval suite, [`docs/craft/`](docs/craft/) the works craft was built with, and [`CHANGELOG.md`](CHANGELOG.md) what each version changed.
 
-## Craft bar and auto-update
-
-The craft bar, a line above the prompt with the work's slug, its phase, its slices while implementing and the craft agent running now, is a plugin of its own, [craft-bar](https://github.com/juanwmedia/craft-bar), installed from the same marketplace as craft. It is a mod, so craft itself ships no code that runs.
-
-```bash
-/plugin install craft-bar@craft
-```
+## Auto-update
 
 Marketplaces outside Anthropic's do not update on their own. To have Craft update in the background, add this to `~/.claude/settings.json` ([how plugin auto-update works](https://wmedia.es/en/tips/claude-code-plugin-update-automatically)):
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.15.2
+
+- Evidence is cited as a file and line, in words.
+- `plugin.json` keeps only the fields Claude Code reads: `documentationUrl` and `supportUrl` are gone.
+- The marketplace and the README no longer list craft-bar.
+
 ## 4.15.1
 
 The plugin's text names no link, web address, download or install step.

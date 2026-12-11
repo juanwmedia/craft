@@ -16,7 +16,7 @@ Run every slice's check. If one fails, say which and stop without writing anythi
 Then bring the documents up to date with the code:
 
 - In `slices.md`, make the files each slice lists match the files it changed.
-- In `shape.md`, mark each assumption tested, with the `file:line` where it works, or broken, with what it costs now.
+- In `shape.md`, mark each assumption tested, with the file and line where it works, or broken, with what it costs now.
 - Redraw a drawing only when the mechanism or the look changed, as `${CLAUDE_PLUGIN_ROOT}/references/how-it-works.md` and `${CLAUDE_PLUGIN_ROOT}/references/how-it-looks.md` say.
 
 Review every document that changed as `${CLAUDE_PLUGIN_ROOT}/references/review.md` says.
