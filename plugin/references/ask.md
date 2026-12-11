@@ -11,7 +11,7 @@ When the phase starts, read the key `craft.detached` once from this repository's
 
 With the flag on, a decision is bet on the option you would recommend and the phase goes on. Only two kinds are bet: shape's interview and plan's open points. A bet is never written as a decision: in `shape.md` it goes under `## Assumptions`, marked assumed and naming the human as who confirms it, and in `plan.md` it is said to be assumed, with the human as who confirms it.
 
-With the flag on, these are not done: the worktree offer (the work stays in this tree), creating an instructions file for agents the repo does not have (its lesson is listed as pending), and a step on git or outside the machine, such as close's branch, commit, push and pull request or a try's real effect, which is listed as pending in the phase's last message.
+With the flag on, these are not done: the worktree offer (the work stays in this tree), creating an instructions file for agents the repo does not have (its lesson is listed as pending), and a step on git or outside the machine, such as close's branch, commit, push and PR or a try's real effect, which is listed as pending in the phase's last message.
 
 With the flag on, stop with the state written and name what is open, for each of these: a need implement would hand to the human, which stops that slice; review's uncertain verdict and the same findings twice, which stop the phase.
 
