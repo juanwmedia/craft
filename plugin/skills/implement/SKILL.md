@@ -7,7 +7,7 @@ disable-model-invocation: false
 
 Implement answers whether the slices are built. 
 
-Its input is `$ARGUMENTS`, read as `${CLAUDE_PLUGIN_ROOT}/references/work.md` says. What it builds is the work's `slices.md`, as `${CLAUDE_PLUGIN_ROOT}/references/slice.md` says, and what the whole must do is the rest of the work's context.
+Its input is what the human typed after the command, read as `${CLAUDE_PLUGIN_ROOT}/references/work.md` says. What it builds is the work's `slices.md`, as `${CLAUDE_PLUGIN_ROOT}/references/slice.md` says, and what the whole must do is the rest of the work's context.
 
 Check the file against `slice.md` and stop, changing nothing, if it breaks a rule. 
 

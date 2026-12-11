@@ -5,7 +5,7 @@ argument-hint: <slug [what changed] | idea>
 disable-model-invocation: false
 ---
 
-Shape answers what we are building and whether it holds up. Its input is `$ARGUMENTS`, read as `${CLAUDE_PLUGIN_ROOT}/references/work.md` says.
+Shape answers what we are building and whether it holds up. Its input is what the human typed after the command, read as `${CLAUDE_PLUGIN_ROOT}/references/work.md` says.
 
 When the work is new and this tree holds uncommitted changes, read `${CLAUDE_PLUGIN_ROOT}/references/worktree.md` before anything else.
 

@@ -7,7 +7,7 @@ disable-model-invocation: false
 
 Plan answers how the work splits into slices that can be built with nobody to ask. 
 
-Its input is `$ARGUMENTS`, read as `${CLAUDE_PLUGIN_ROOT}/references/work.md` says.
+Its input is what the human typed after the command, read as `${CLAUDE_PLUGIN_ROOT}/references/work.md` says.
 
 When the work is new and this tree holds uncommitted changes, read `${CLAUDE_PLUGIN_ROOT}/references/worktree.md` before anything else.
 

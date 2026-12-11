@@ -7,7 +7,7 @@ disable-model-invocation: false
 
 Wtf answers what the last answer meant, said again so it lands. It never advances the work: it reads only what the explanation needs, and changes nothing.
 
-Its input is `$ARGUMENTS`, the fragment that did not land, or the last answer when there is none. Write in the language the human speaks.
+Its input is what the human typed after the command, the fragment that did not land, or the last answer when there is none. Write in the language the human speaks.
 
 Name in one line what the answer assumed the human knew.
 

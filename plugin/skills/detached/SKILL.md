@@ -5,7 +5,7 @@ argument-hint: "[on | off]"
 disable-model-invocation: true
 ---
 
-Detached mode is the key `craft.detached` in this repository's local git configuration, set with git. Its input is `$ARGUMENTS`.
+Detached mode is the key `craft.detached` in this repository's local git configuration, set with git. Its input is what the human typed after the command.
 
 - `on`: set the key to `true`.
 - `off`: remove the key. A key that is already missing is off, so git's error for it is not an error.
