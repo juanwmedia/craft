@@ -1,6 +1,6 @@
 # Cloud
 
-A cloud session runs in a container that is thrown away with it, such as Claude Code on the web, a cloud routine or a project thread; its own instructions say so. The next session starts from a fresh clone, so whatever a phase wrote and did not push is lost. Outside a cloud session nothing here applies.
+A cloud session runs in a container that is thrown away with it, such as a Claude Code session in the browser, a cloud routine or a project thread; its own instructions say so. The next session starts from a fresh clone, so whatever a phase wrote and did not push is lost. Outside a cloud session nothing here applies.
 
 ## Finding the work
 

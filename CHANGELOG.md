@@ -1,5 +1,14 @@
 # Changelog
 
+## 4.15.1
+
+The plugin's text names no link, web address, download or install step.
+
+- How it looks records a screenshot, an HTML file or a place the human gave in words, with no link syntax.
+- Evaluate reads a page itself when a summary is not enough, and cites the page it read.
+- Close names the pull request, try names the file it kept as proof.
+- The install section left `plugin/README.md`; the repository's `README.md` has it.
+
 ## 4.15.0
 
 The plugin's text says what to do in words, with no shell command, git option or agent instructions file, and the install steps moved to the repository's README. Craft also works in a cloud session (Claude Code on the web, a cloud routine, a project thread), where the container is thrown away when the session ends and the next one starts from a fresh clone; outside one everything runs as before.
