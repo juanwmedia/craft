@@ -7,7 +7,7 @@ disable-model-invocation: false
 
 Status answers where every open work stands. It only reads, and works everything out again each time.
 
-Its input is `$ARGUMENTS`: a slug, read as `${CLAUDE_PLUGIN_ROOT}/references/work.md` says, or nothing for every open work.
+Its input is what the human typed after the command: a slug, read as `${CLAUDE_PLUGIN_ROOT}/references/work.md` says, or nothing for every open work.
 
 A work's files are its folder and every file its slices touch, as `${CLAUDE_PLUGIN_ROOT}/references/slice.md` says. Read them and git; never run a slice's check.
 

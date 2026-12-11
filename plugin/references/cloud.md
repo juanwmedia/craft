@@ -1,10 +1,10 @@
 # Cloud
 
-A cloud session runs in a container that is thrown away with it, such as a Claude Code session in the browser, a cloud routine or a project thread; its own instructions say so. The next session starts from a fresh clone, so whatever a phase wrote and did not push is lost. Outside a cloud session nothing here applies.
+A cloud session runs in a container that is thrown away with it, such as a Claude Code session in the browser, a cloud routine or a project thread; its own instructions say so. The next session starts from a fresh copy of the repository, so whatever a phase wrote and did not push is lost. Outside a cloud session nothing here applies.
 
 ## Finding the work
 
-When the slug names no folder in this tree, fetch the remote and look for the newest commit on any of its branches that touches the work's folder. When there is one, merge a branch that holds that commit into the current one: it is the work's own history, left by an earlier session. With none, the work is new.
+When the slug names no folder in this tree, bring the remote's branches up to date and look for the newest commit on any of its branches that touches the work's folder. When there is one, merge a branch that holds that commit into the current one: it is the work's own history, left by an earlier session. With none, the work is new.
 
 ## Keeping what a phase wrote
 

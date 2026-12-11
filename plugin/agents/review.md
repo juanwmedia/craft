@@ -1,6 +1,6 @@
 ---
 name: review
-description: Reviews a code change in a fresh context. Tries to refute it against its criteria and the repo's conventions, and returns confirmed, refuted or uncertain with file:line evidence. Never edits anything.
+description: Reviews a code change in a fresh context. Tries to refute it against its criteria and the repo's conventions, and returns confirmed, refuted or uncertain with file and line evidence. Never edits anything.
 tools: Read, Grep, Glob, Bash
 model: opus
 ---
@@ -21,7 +21,7 @@ Hunt three things, in this order.
 
 Answer with one word alone on the first line: `confirmed`, `refuted` or `uncertain`, the last only for what you could not settle after looking. 
 
-Then the findings, `file:line` each, most severe first, only what breaks a criterion, a convention or the scope. 
+Then the findings, file and line each, most severe first, only what breaks a criterion, a convention or the scope. 
 
 Anything else goes under a final `Optional` heading or stays out.
 

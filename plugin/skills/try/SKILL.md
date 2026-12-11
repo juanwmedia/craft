@@ -7,7 +7,7 @@ disable-model-invocation: false
 
 Try answers whether the built work does, live, what its context says it must do.
 
-Its input is `$ARGUMENTS`, read as `${CLAUDE_PLUGIN_ROOT}/references/work.md` says. Its output is `try.md` in the work's folder, with its captures in `try/`. It never changes code, and what it took to run the app (a build, a migration) goes at the top of `try.md`.
+Its input is what the human typed after the command, read as `${CLAUDE_PLUGIN_ROOT}/references/work.md` says. Its output is `try.md` in the work's folder, with its captures in `try/`. It never changes code, and what it took to run the app (a build, a migration) goes at the top of `try.md`.
 
 Try each thing the work must do the most direct way this session allows: a browser, a request, a log, the database. Whoever tries a thing tries it from start to end. What cannot be seen live says why.
 
